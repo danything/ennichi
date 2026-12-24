@@ -29,14 +29,14 @@
 | [ウォーカープラス](https://www.walkerplus.com/) | [利用規約](https://www.walkerplus.com/info/rules.html)は私的利用だけを認め、[掲載ポリシー](https://www.walkerplus.com/info/editorialpolicy.html)は無断利用を禁じる | 一般のフリマが中心なので**使わない** |
 | X | [利用規約](https://x.com/en/tos)は、書面の許可の無いスクレイピングを禁じる | 画面は取らない。**公式の API** と oEmbed を使う |
 | Instagram | 許可の無い自動取得は規約で禁止 (Meta の規約のページは自動で開けず、**本文は未確認**) | 画面は取らない。**公式の API** を使う |
-| Perplexity の検索 API | [規約](https://www.perplexity.ai/hub/legal/perplexity-api-terms-of-service)で、出力は使う側のもの。見せるのは自分のアプリの中だけ | 題名と抜粋を読む。規約で取れないサイトは対象から外す |
+| Tavily の検索 API | [規約](https://www.tavily.com/terms)に、結果の保存を禁じる条項は見当たらない | 題名と抜粋を読む。規約で取れないサイトは対象から外す |
 
 ## 規約で取れない
 
 | 情報源 | 禁止の内容 | 欲しいもの | 相談 |
 | --- | --- | --- | --- |
 | [みんカラ](https://minkara.carview.co.jp/) (LINEヤフー) | [利用規約](https://minkara.carview.co.jp/terms/minkara.aspx) 第8条: 事前の許可なく、自動化した手段でデータを取得・アクセス・複製すること | イベントカレンダー、主催者のブログの告知 | [案 1](inquiries.md)、未送信 |
-| [J-messe](https://www.jetro.go.jp/j-messe/) (ジェトロ) | [利用規約](https://www.jetro.go.jp/legal/): 事前の許可なくコンテンツを複製・頒布・変更・表示すること | 自動車・部品・整備の見本市の日程 | [案 2](inquiries.md)、未送信 |
+| [J-messe](https://www.jetro.go.jp/j-messe/) (ジェトロ) | [利用規約](https://www.jetro.go.jp/legal/): 事前の許可なくコンテンツを複製・頒布・変更・表示すること | 自動車・部品・整備の見本市の日程 | [案 2](inquiries.md)、2026-12-24 に送信、返事待ち |
 
 返事が来るまでは取らない。みんカラにしか告知が無い主催者 (武蔵野ガレージセールなど) は、SHOUEI の掲載で足りるかを見る。
 
