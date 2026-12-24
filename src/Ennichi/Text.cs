@@ -36,6 +36,24 @@ public static partial class Text
     public static DateOnly[] Dates(string s) =>
         [.. FullDate().Matches(Narrow(s)).Select(m => Date(Int(m, 1), Int(m, 2), Int(m, 3))).OfType<DateOnly>()];
 
+    /// <summary>
+    /// 先頭の日付か期間。「2027年1月15日(金)～17日(日)」「12月20日〜12月26日」「2026.12.31–2027.1.1」。
+    /// 年が無ければ、終わりが <paramref name="near"/> 以降になるいちばん近い年にする
+    /// </summary>
+    public static (DateOnly Start, DateOnly End)? Range(string s, DateOnly near)
+    {
+        if (Period().Match(Narrow(s)) is not { Success: true } m) return null;
+        int Or(int group, int other) => m.Groups[group].Success ? Int(m, group) : other;
+        (DateOnly, DateOnly)? In(int year)
+        {
+            if (Date(year, Int(m, 2), Int(m, 3)) is not { } start) return null;
+            if (!m.Groups[6].Success) return (start, start);
+            var month = Or(5, start.Month);
+            return Date(Or(4, month < start.Month ? year + 1 : year), month, Int(m, 6)) is { } end && end >= start ? (start, end) : (start, start);
+        }
+        return m.Groups[1].Success ? In(Int(m, 1)) : In(near.Year) is { } r && r.Item2 >= near ? r : In(near.Year + 1);
+    }
+
     /// <summary>「雨天延期1/23，1/24」「延期日7月26日」「予備日 10/4」の日付。年は <paramref name="start"/> から決める</summary>
     public static DateOnly[] Reserve(string s, DateOnly start) =>
         [.. ReserveDates().Matches(Narrow(s)).SelectMany(m => MonthDay().Matches(m.Groups[1].Value))
@@ -91,8 +109,21 @@ public static partial class Text
     /// <summary>都道府県の並び (北から)。無いものは最後</summary>
     public static int PrefOrder(string? pref) => Array.IndexOf(Prefs, pref) is var i and >= 0 ? i : Prefs.Length;
 
-    /// <summary>文の先頭の都道府県</summary>
-    public static string? Pref(string? s) => Prefs.FirstOrDefault(p => s?.StartsWith(p, StringComparison.Ordinal) == true);
+    /// <summary>文の先頭の都道府県。政令指定都市と県庁の市は、県が書いてなくても分かる</summary>
+    public static string? Pref(string? s) => s is null ? null
+        : Prefs.FirstOrDefault(p => s.StartsWith(p, StringComparison.Ordinal))
+        ?? Cities.FirstOrDefault(c => s.StartsWith(c.City, StringComparison.Ordinal)).Pref
+        ?? Prefs.FirstOrDefault(p => s.StartsWith($"{p[..^1]}市", StringComparison.Ordinal));
+
+    /// <summary>県と名前の違う政令指定都市</summary>
+    static readonly (string City, string Pref)[] Cities =
+    [
+        ("札幌市", "北海道"), ("仙台市", "宮城県"), ("さいたま市", "埼玉県"), ("横浜市", "神奈川県"), ("川崎市", "神奈川県"), ("相模原市", "神奈川県"),
+        ("浜松市", "静岡県"), ("名古屋市", "愛知県"), ("堺市", "大阪府"), ("神戸市", "兵庫県"), ("北九州市", "福岡県"),
+    ];
+
+    /// <summary>住所の市区町村 (郡があれば郡)。無ければ null</summary>
+    public static string? City(string? address) => address is not null && CityName().Match(address) is { Success: true } m ? m.Groups[1].Value : null;
 
     /// <summary>「会場（埼玉県…）」を会場と住所に分ける</summary>
     public static (string? Venue, string? Address) Place(string s)
@@ -120,6 +151,11 @@ public static partial class Text
 
     [GeneratedRegex(@"(20\d\d)\s*[年/.-]\s*(\d{1,2})\s*[月/.-]\s*(\d{1,2})(?!\d)")]
     private static partial Regex FullDate();
+    // 「3日～ 10時」の 10 は日ではない
+    [GeneratedRegex(@"^\s*(?:(20\d\d)\s*[年/.]\s*)?(\d{1,2})\s*[月/.]\s*(\d{1,2})(?!\d)日?\s*(?:\([^)]*\))?(?:\s*[~〜–-]\s*(?:(20\d\d)\s*[年/.]\s*)?(?:(\d{1,2})\s*[月/.]\s*)?(\d{1,2})(?![\d:時]))?")]
+    private static partial Regex Period();
+    [GeneratedRegex("^(?:北海道|東京都|(?:京都|大阪)府|.{2,3}県)?・?(.+?[市区町村郡])")]
+    private static partial Regex CityName();
     [GeneratedRegex(@"(?<!\d)(\d{1,2})(?:月|/)(\d{1,2})(?!\d)")]
     private static partial Regex MonthDay();
     [GeneratedRegex(@"(?:延期|順延|予備日)([^)。\n]{0,40})")]

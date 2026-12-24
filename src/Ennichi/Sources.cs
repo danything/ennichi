@@ -23,6 +23,8 @@ public static class Sources
         new("exchangemart", "エクスチェンジマート", "https://exchangemart.xsrv.jp/", true, OnePage(ExchangeMart.Page, ExchangeMart.Read)),
         new("dupcar", "ドレスアップカーイベント.com", "https://dupcar-event.com/", false, DupCar.CollectAsync),
         new("shouei", "SHOUEI NET SHOP", "https://www.shoueinetshop.com/", false, OnePage(Shouei.Page, Shouei.Read)),
+        new("yoneoyaji", "よねおやじ旧車催事暦", "https://www.midoriga-oka.com/yog/", false, YoneOyaji.CollectAsync),
+        new("showono", "showono.com", "https://showono.com/", false, Showono.CollectAsync),
     ];
 
     public static Source Get(string id) => All.First(s => s.Id == id);

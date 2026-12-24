@@ -57,6 +57,10 @@ public sealed record SourceState
     public int Refused { get; init; }
     public string? Error { get; init; }
 
+    /// <summary>まだ一度も取れていないときの、今の状態。取れたか失敗したなら null</summary>
+    public string? FirstRun(DateTimeOffset now) =>
+        OkAt is not null || Failures > 0 ? null : TriedAt is { } t && now - t > TimeSpan.FromHours(2) ? "途中で停止" : "取得中";
+
     /// <summary>403・429 が 3 日続いたら、人が再開するまで取らない</summary>
     [JsonIgnore] public bool Stopped => Refused >= 3;
 }

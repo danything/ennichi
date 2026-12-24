@@ -89,7 +89,8 @@ public static class Merge
     {
         if (!Days(a).Any(x => Days(b).Any(y => x.From <= y.To && y.From <= x.To))) return default;
         var name = Similarity.Of(a.Name, b.Name);
-        var near = Near(a, b);
+        // 会場が分からないか似ていなくても、市が同じで名前が似ていれば同じ催し
+        var near = Near(a, b) ?? (name >= 0.6 && SameCity(a, b) ? true : null);
         var verdict = (near, name) switch
         {
             (true, >= 0.6) => Verdict.Same,
@@ -101,6 +102,9 @@ public static class Merge
 
     static IEnumerable<(DateOnly From, DateOnly To)> Days(Listing l) =>
         [(l.Start, l.End), .. l.Reserve.Select(d => (d, d)), .. l.Before is { } b ? [(b, b)] : Array.Empty<(DateOnly, DateOnly)>()];
+
+    static bool SameCity(Listing a, Listing b) => a.Pref is not null && a.Pref == b.Pref && a.Address is { } x && b.Address is { } y
+        && (Text.City(x) is { } cx && y.Contains(cx, StringComparison.Ordinal) || Text.City(y) is { } cy && x.Contains(cy, StringComparison.Ordinal));
 
     /// <summary>会場が近いか。どちらかの会場が分からなければ null</summary>
     static bool? Near(Listing a, Listing b)
@@ -120,8 +124,9 @@ public static class Merge
 /// <summary>名前の似かた</summary>
 public static partial class Similarity
 {
-    /// <summary>年・月・回数・記号と、大文字と小文字の違いを除く</summary>
-    public static string Normalize(string s) => Noise().Replace(Text.Narrow(s).ToLowerInvariant(), "");
+    /// <summary>年・月・回数・記号と、大文字と小文字の違いを除き、英語でも書かれる名前を日本語にそろえる</summary>
+    public static string Normalize(string s) => Noise().Replace(Text.Narrow(s).ToLowerInvariant(), "")
+        .Replace("tokyoautosalon", "東京オートサロン", StringComparison.Ordinal).Replace("crossfive", "クロスファイブ", StringComparison.Ordinal);
 
     /// <summary>0 (違う) から 1 (同じか、片方がもう片方を含む) まで。2 文字ずつの重なりで比べる</summary>
     public static double Of(string a, string b)

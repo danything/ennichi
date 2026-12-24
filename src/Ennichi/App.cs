@@ -66,7 +66,8 @@ public static class App
             return Home.Create(new(filter, today,
                 [.. upcoming.Where(e => filter.InPeriod(e, today) && filter.Matches(e))],
                 // 選べる県。催しが無くなっても、選んでいるものは外せるように残す
-                [.. upcoming.Select(e => e.Pref ?? Filter.NoPref).Concat(filter.Prefs).Distinct().OrderBy(Text.PrefOrder)]));
+                [.. upcoming.Select(e => e.Pref ?? Filter.NoPref).Concat(filter.Prefs).Distinct().OrderBy(Text.PrefOrder)],
+                Ennichi.Sources.All.Select(s => (s.Name, State: store.State(s.Id).FirstRun(time.GetUtcNow()))).Where(s => s.State is not null).ToLookup(s => s.State!, s => s.Name)));
         });
         app.MapGet("/events/{id:long}", IResult (long id, Store store, TimeProvider time) =>
             Load(store, Collector.Today(time)).Events.Find(e => e.Id == id) is { } e ? Event.Create(e) : Results.NotFound());
@@ -102,7 +103,7 @@ public static class App
             store.Decide(doubt.A.Id, doubt.B.Id, form["same"] == "yes");
             return Results.Redirect("/review");
         });
-        app.MapGet("/sources", IResult (Store store) => Slices.Pages.Sources.Create(new([.. Ennichi.Sources.All.Select(s => (s, store.State(s.Id)))])));
+        app.MapGet("/sources", IResult (Store store, TimeProvider time) => Slices.Pages.Sources.Create(new([.. Ennichi.Sources.All.Select(s => (s, store.State(s.Id)))], time.GetUtcNow())));
         app.MapPost("/sources/{id}/resume", (string id, Store store) =>
         {
             if (Ennichi.Sources.All.All(s => s.Id != id)) return Results.NotFound();

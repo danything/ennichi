@@ -76,6 +76,58 @@ public sealed class SourcesTests
         Assert.AreEqual(cancelled, string.Join(',', read.Where(l => l.Status == Status.Cancelled).Select(l => l.Key)));
     }
 
+    [TestMethod]
+    public void よねおやじ旧車催事暦を読む()
+    {
+        static string Row(params string[] cells) => $"<TR>{string.Concat(cells.Select(c => $"""<TD width="1"><FONT color="#000000">{c}</FONT></TD>"""))}</TR>";
+        var read = YoneOyaji.Read("<TABLE>"
+            + Row("１月　３日", "09:00～10:00", "ＡＢ朝の会", "千葉市見本区", """<A href="https://example.com/">港の広場</A>""")
+            + Row("１月１５日～１７日", "", "旧車展示", "千葉県見本市", "")
+            + Row("１月１７日", "06:00～11:00", "あおぞら部品交換会</FONT><BR><FONT>諸事情により中止", "千葉県見本市", "広場")
+            + Row("１月　　日～　日", "", "日の決まらない催し", "千葉県見本市", "広場")
+            + Row("", "", "日の無い催し", "千葉県見本市", "広場") + "</TABLE>", "https://example.com/ivc2701.htm", D("2027-01-01")).ToList();
+        Assert.HasCount(3, read);
+        Assert.AreEqual(("AB朝の会", D("2027-01-03"), "千葉県", "港の広場", "09:00～10:00", "https://example.com/"), (read[0].Name, read[0].End, read[0].Pref, read[0].Venue, read[0].Hours, read[0].Link));
+        Assert.AreEqual((D("2027-01-15"), D("2027-01-17"), null), (read[1].Start, read[1].End, read[1].Venue));
+        Assert.AreEqual(("あおぞら部品交換会", Status.Cancelled), (read[2].Name, read[2].Status));
+    }
+
+    [TestMethod]
+    public async Task よねおやじ旧車催事暦は月ごとのページを無くなるまで読む()
+    {
+        var got = new List<string>();
+        var seen = await YoneOyaji.CollectAsync(new(url =>
+        {
+            got.Add(url[^8..^4]);
+            return url.EndsWith("2703.htm", StringComparison.Ordinal) ? throw new HttpRequestException(null, null, System.Net.HttpStatusCode.NotFound)
+                : Task.FromResult("<tr><td>４日</td></tr><tr><td>１月４日</td><td></td><td>終わった会</td><td></td><td></td></tr><tr><td>２月７日</td><td></td><td>朝の会</td><td></td><td></td></tr>");
+        }, new Dictionary<string, Listing>(), Today, _ => { }));
+        Assert.AreEqual("2701,2702,2703", string.Join(',', got));
+        Assert.AreEqual("2027-02-07 朝の会", string.Join(',', seen));
+    }
+
+    [TestMethod]
+    public void showonoの記事を読む()
+    {
+        var read = Showono.Read("""
+            <li><a href="#toc1">二日市(2027年1月16日(土)～17日(日))</a></li>
+            <h2 class="x"><span>カーレースイベント</span></h2><h3>関東地方での開催イベント</h3><p>2027年1月開催予定なし</p>
+            <h4><span>耐久3時間(2027年1月31日(日))</span></h4><p><strong>開催日時</strong>：2027年1月31日(日)</p><p><strong>開催場所</strong>：見本サーキット(千葉県見本市1)</p>
+            <h2>旧車イベント</h2><h4>二日市(2027年1月16日(土)～17日(日))</h4><p>部品交換会もあります。</p>
+            <p><strong>開催日時</strong>：2026年1月16日(土)～17日(日)　9時～15時　雨天中止</p>
+            <p><strong>開催場所</strong>：港の広場(千葉県見本市1-2)</p><p>第二会場(千葉県見本市3)</p><p><strong>入場料</strong>：500円</p>
+            <p><strong>オフィシャルHP(エントリーも)</strong>：<a href="https://example.com/?a=1&amp;b=2">x</a></p><h2>さいごに</h2>
+            """, "https://showono.com/carevent2027-1/").ToList();
+        Assert.HasCount(2, read);
+        Assert.AreEqual(("耐久3時間", D("2027-01-31"), "見本サーキット", null), (read[0].Name, read[0].Start, read[0].Venue, read[0].Hours));
+        Assert.AreSequenceEqual(new[] { Genre.Track }, read[0].Genres);
+        Assert.AreEqual(("二日市", D("2027-01-16"), D("2027-01-17"), Status.Scheduled), (read[1].Name, read[1].Start, read[1].End, read[1].Status));
+        Assert.AreEqual(("千葉県", "港の広場", "千葉県見本市1-2", "9時～15時 雨天中止", "500円", "https://example.com/?a=1&b=2"), (read[1].Pref, read[1].Venue, read[1].Address, read[1].Hours, read[1].Fee, read[1].Link));
+        Assert.AreSequenceEqual(new[] { Genre.Swap }, read[1].Genres);
+        Assert.AreEqual("https://showono.com/carevent2027-1/,https://showono.com/carevent2027-2/",
+            string.Join(',', Showono.Articles(string.Concat(new[] { "2027-1", "2027-1", "2027-2", "2026-12" }.Select(m => $"""<a href="https://showono.com/carevent{m}/">x</a>""")), Today)));
+    }
+
     static string DupCarPage(string status = "EventScheduled", string note = "", string dates = "\"startDate\":\"2027-01-16\",\"endDate\":\"2027-01-17\"") => $$"""
         <!-- <script type="application/ld+json">{"@type":"Event","name":"古い","startDate":"2020-01-01"}</script> -->
         <script type="application/ld+json">{"@type":"WebSite","name":"x"}</script>
