@@ -41,6 +41,9 @@ public static partial class CarEventNavi
             if (Text.Range(Field("label--date"), near) is not var (start, end) || name == "" || end.DayNumber - start.DayNumber >= MaxDays || NotCars().IsMatch(title)) continue;
             // 「📍 大阪府・大阪市」
             var place = Field("card-location").Split(' ')[^1].Split('・');
+            var pref = Text.Pref(place[0]) ?? Text.Pref(Field("label--pref"));
+            // 県の無いものは、題名に「都内近郊」「全国」などとある
+            var area = pref is null && Area().Match(title) is { Success: true } w ? w.Value : null;
             yield return new Listing
             {
                 Source = "careventnavi",
@@ -48,7 +51,8 @@ public static partial class CarEventNavi
                 Name = name,
                 Start = start,
                 End = end,
-                Pref = Text.Pref(place[0]) ?? Text.Pref(Field("label--pref")),
+                Pref = pref ?? (area is not null && area != "全国" ? "東京都" : null),
+                Venue = area,
                 Address = place.Length > 1 ? Text.Line(string.Concat(place)) : null,
                 Url = $"https://careventnavi.jp/{key}/",
                 Status = Text.ReadStatus(title),
@@ -61,6 +65,8 @@ public static partial class CarEventNavi
     private static partial Regex Card();
     [GeneratedRegex(@"-(20\d\d)(\d\d)(\d\d)$")]
     private static partial Regex SlugDate();
+    [GeneratedRegex("(?:東京|都内)近郊|都内|全国")]
+    private static partial Regex Area();
     // 消防と警察の催し。1 月は出初式が 200 件ほど載る
     [GeneratedRegex("消防|出初|警察|110番")]
     private static partial Regex NotCars();

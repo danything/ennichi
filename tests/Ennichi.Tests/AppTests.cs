@@ -108,7 +108,7 @@ public sealed partial class AppTests
     {
         var host = await Host.StartAsync(Ct);
         host.Store.Save(L("shouei", "<b>あおぞら</b>部品交換会", "2027-01-10", genres: Genre.Swap));
-        host.Store.Save(L("dupcar", "あおぞら部品交換会", "2027-01-10", venue: null, genres: Genre.Swap) with { Status = Status.Cancelled });
+        host.Store.Save(L("dupcar", "あおぞら交換会", "2027-01-10", venue: null, genres: Genre.Swap) with { Status = Status.Cancelled });
         host.Store.Save(L("shouei", "静かな催し", "2027-03-20", "静岡県"));
         Assert.AreEqual(HttpStatusCode.OK, (await host.FollowAsync("/", Ct)).StatusCode);
         return host;
@@ -263,7 +263,7 @@ public sealed partial class AppTests
         var res = await outside.GetAsync($"/ical/{token}.ics", Ct);
         Assert.AreEqual("text/calendar", res.Content.Headers.ContentType!.MediaType);
         var ical = (await res.Content.ReadAsStringAsync(Ct)).Replace("\r\n ", "", StringComparison.Ordinal);
-        Assert.Contains("SUMMARY:【中止かも】あおぞら部品交換会", ical);
+        Assert.Contains("SUMMARY:【中止かも】あおぞら交換会", ical);
         Assert.DoesNotContain("静かな催し", ical);
 
         await host.PostAsync($"/feeds/{host.Store.Feeds().Single().Id}/renew", Ct);

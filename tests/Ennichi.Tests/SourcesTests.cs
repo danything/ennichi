@@ -155,15 +155,16 @@ public sealed class SourcesTests
             return Task.FromResult(url.EndsWith("=2", StringComparison.Ordinal) ? Card("asa-20280104", "1月4日", "来年の朝の会｜1月4日 港") + "<a href='x?cen_batch=1#y'>"
                 : Card("futsuka-20270116", "1月16日〜1月17日", "二日市 2027｜1月16・17日 港の広場で部品交換会")
                     + Card("dezome-20270110", "1月10日", "見本市消防出初式｜消防車の展示") + Card("long-2026", "2026/10/1〜2027/3/31（期間中99日間開催）", "長い展示｜3月まで")
-                    + Card("stop-20270110", "1月10日", "朝の集い【中止】｜1月10日", "千葉県") + """<a rel="next" href="https://careventnavi.jp/event-list/?cen_batch=2#cen-sort">次へ</a>""");
+                    + Card("stop-20270110", "1月10日", "朝の集い【中止】｜1月10日", "千葉県") + Card("yoru-20270111", "1月11日", "夜の集い｜1月11日 都内近郊で開催", "").Replace("千葉県", "", StringComparison.Ordinal) + """<a rel="next" href="https://careventnavi.jp/event-list/?cen_batch=2#cen-sort">次へ</a>""");
         }, new Dictionary<string, Listing>(), Today, saved.Add));
         Assert.AreEqual(",?cen_batch=2", string.Join(',', got));
-        Assert.AreEqual("futsuka-20270116,stop-20270110,asa-20280104", string.Join(',', saved.Select(l => l.Key)));
+        Assert.AreEqual("futsuka-20270116,stop-20270110,yoru-20270111,asa-20280104", string.Join(',', saved.Select(l => l.Key)));
         Assert.AreEqual(("二日市 2027", D("2027-01-16"), D("2027-01-17"), "千葉県", "千葉県見本市", "https://careventnavi.jp/futsuka-20270116/"),
             (saved[0].Name, saved[0].Start, saved[0].End, saved[0].Pref, saved[0].Address, saved[0].Url));
         Assert.AreSequenceEqual(new[] { Genre.Swap }, saved[0].Genres);
         Assert.AreEqual(("朝の集い", Status.Cancelled, null), (saved[1].Name, saved[1].Status, saved[1].Address));
-        Assert.AreEqual(D("2028-01-04"), saved[2].Start);
+        Assert.AreEqual(("東京都", "都内近郊"), (saved[2].Pref, saved[2].Venue));
+        Assert.AreEqual(D("2028-01-04"), saved[3].Start);
     }
 
     static string CarLifePage(string label = "", string date = """<span class="dn">2027.1.16</span><span class="dw sat">SAT</span><span class="dsep">–</span><span class="dn">1.17</span><span class="daynote">雨天中止</span>""") => $"""

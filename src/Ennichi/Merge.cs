@@ -53,6 +53,7 @@ public static class Merge
     /// <summary>掲載を催しにまとめる (docs/design.md の「まとめる」)。DB には持たず、見るたびに計算する</summary>
     public static (List<CarEvent> Events, List<Doubt> Doubts) Run(IReadOnlyCollection<Listing> listings, IReadOnlyCollection<Decision> decisions)
     {
+        listings = [.. listings.Select(l => l.Pref is null ? l with { Pref = Guess(l, listings) } : l)];
         var group = listings.ToDictionary(l => l.Id, l => new List<Listing> { l });
         void Join(Listing a, Listing b)
         {
@@ -82,7 +83,7 @@ public static class Merge
 
         // 催しの組ごとに 1 つだけ聞く
         var asked = new HashSet<(long, long)>();
-        var doubts = pairs.Where(p => group[p.A.Id] != group[p.B.Id] && !Apart(p.A, p.B) && (p.A.Source != p.B.Source || p.A.Gone || p.B.Gone))
+        var doubts = pairs.Where(p => group[p.A.Id] != group[p.B.Id] && !Apart(p.A, p.B) && !Conflict(p.A, p.B))
             .Where(p => asked.Add((group[p.A.Id].Min(l => l.Id), group[p.B.Id].Min(l => l.Id)))).Select(p => new Doubt(p.A, p.B)).ToList();
         var events = group.Values.Distinct()
             .Select(g => new CarEvent(g.Min(l => l.Id), [.. g.OrderBy(l => l.Gone).ThenBy(l => Array.IndexOf(Sources.All, Sources.Get(l.Source))).ThenByDescending(l => l.Id)]))
@@ -94,15 +95,20 @@ public static class Merge
     /// <summary>県と、回数や年を除いた名前が同じなら、同じ催しの別の回</summary>
     static (string? Pref, string Name) Series(CarEvent e) => (e.Pref, Similarity.Normalize(e.Name));
 
+    /// <summary>県の書いていない掲載の県。会場と同じ地名の出てくるほかの掲載が、みな同じ県ならその県</summary>
+    static string? Guess(Listing l, IReadOnlyCollection<Listing> all) => l.Venue is { Length: >= 3 } v
+        && all.Where(o => o.Pref is not null && $"{o.Name}\n{o.Venue}\n{o.Address}".Contains(v, StringComparison.Ordinal)).Select(o => o.Pref).Distinct().ToList() is [var pref] ? pref : null;
+
     static (Verdict Verdict, double Score) Compare(Listing a, Listing b)
     {
         if (!Days(a).Any(x => Days(b).Any(y => x.From <= y.To && y.From <= x.To))) return default;
         var name = Similarity.Of(a.Name, b.Name);
         // 会場が分からないか似ていなくても、市が同じで名前が似ているか、県と名前が同じなら同じ催し
-        var near = Near(a, b) ?? (name >= 0.6 && SameCity(a, b) || SameName(a, b) ? true : null);
+        var near = Near(a, b) ?? (name >= 0.6 && SameCity(a, b) || SameName(a, b, name) ? true : null);
         var verdict = (near, name) switch
         {
             (true, >= 0.6) => Verdict.Same,
+            (true, _) when Similarity.Common(a.Name, b.Name) >= 7 => Verdict.Same,
             (true, >= 0.3) or (null, >= 0.6) => Verdict.Doubt,
             _ => Verdict.Different,
         };
@@ -112,7 +118,12 @@ public static class Merge
     static IEnumerable<(DateOnly From, DateOnly To)> Days(Listing l) =>
         [(l.Start, l.End), .. l.Reserve.Select(d => (d, d)), .. l.Before is { } b ? [(b, b)] : Array.Empty<(DateOnly, DateOnly)>()];
 
-    static bool SameName(Listing a, Listing b) => a.Pref is not null && a.Pref == b.Pref && Similarity.Normalize(a.Name) is { Length: >= 6 } x && x == Similarity.Normalize(b.Name);
+    /// <summary>県が違わず、名前が同じか、県も同じで長い名前がほとんど同じ</summary>
+    static bool SameName(Listing a, Listing b, double name)
+    {
+        var length = Math.Min(Similarity.Normalize(a.Name).Length, Similarity.Normalize(b.Name).Length);
+        return a.Pref is null || b.Pref is null ? name == 1 && length >= 6 : a.Pref == b.Pref && (name == 1 && length >= 3 || name >= 0.8 && length >= 7);
+    }
 
     static bool SameCity(Listing a, Listing b) => a.Pref is not null && a.Pref == b.Pref && a.Address is { } x && b.Address is { } y
         && (Text.City(x) is { } cx && y.Contains(cx, StringComparison.Ordinal) || Text.City(y) is { } cy && x.Contains(cy, StringComparison.Ordinal));
@@ -135,20 +146,31 @@ public static class Merge
 /// <summary>名前の似かた</summary>
 public static partial class Similarity
 {
-    /// <summary>年・月・回数・記号と、大文字と小文字の違いを除き、英語でも書かれる名前を日本語にそろえる</summary>
+    /// <summary>年・月・回数・記号と、大文字と小文字の違いを除き、書き方の分かれる名前をそろえる</summary>
     public static string Normalize(string s) => Noise().Replace(Text.Narrow(s).ToLowerInvariant(), "")
-        .Replace("tokyoautosalon", "東京オートサロン", StringComparison.Ordinal).Replace("crossfive", "クロスファイブ", StringComparison.Ordinal);
+        .Replace("tokyoautosalon", "東京オートサロン", StringComparison.Ordinal).Replace("crossfive", "クロスファイブ", StringComparison.Ordinal)
+        .Replace('ぇ', 'え').Replace("まつり", "祭り", StringComparison.Ordinal);
 
-    /// <summary>0 (違う) から 1 (同じか、片方がもう片方を含む) まで。2 文字ずつの重なりで比べる</summary>
+    /// <summary>0 (違う) から 1 (同じ) まで。片方がもう片方を含めば 0.99、ほかは 2 文字ずつの重なりで比べる</summary>
     public static double Of(string a, string b)
     {
         (a, b) = (Normalize(a), Normalize(b));
         if (a == "" || b == "") return 0;
         if (a == b) return 1;
         var (shorter, longer) = a.Length < b.Length ? (a, b) : (b, a);
-        if (shorter.Length >= 4 && longer.Contains(shorter, StringComparison.Ordinal)) return 1;
+        if (shorter.Length >= 4 && longer.Contains(shorter, StringComparison.Ordinal)) return 0.99;
         var (x, y) = (Pairs(a), Pairs(b));
         return x.Count + y.Count == 0 ? 0 : 2.0 * x.Intersect(y).Count() / (x.Count + y.Count);
+    }
+
+    /// <summary>続けて同じ文字の、いちばん長い数</summary>
+    public static int Common(string a, string b)
+    {
+        (a, b) = (Normalize(a), Normalize(b));
+        var best = 0;
+        for (var i = 0; i < a.Length; i++)
+            while (i + best < a.Length && b.Contains(a.Substring(i, best + 1), StringComparison.Ordinal)) best++;
+        return best;
     }
 
     static HashSet<string> Pairs(string s) => [.. Enumerable.Range(0, Math.Max(0, s.Length - 1)).Select(i => s.Substring(i, 2))];
