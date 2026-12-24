@@ -27,7 +27,15 @@ public sealed class TextTests
     [DataRow("騒音が続くと開催中止に追い込まれるかもしれない", Status.Scheduled)]
     [DataRow("今回は中止いたします。", Status.Cancelled)]
     [DataRow("会場の都合で中止になりました。", Status.Cancelled)]
-    public void 長い説明文では決まった言い方だけを読む(string text, Status expected) => Assert.AreEqual(expected, Text.ReadStatus(text, decidedOnly: true));
+    // 催しは 1 月 2〜4 日。ほかの日の回の話は数えない
+    [DataRow("延期になった10月25日開催分の振替として、2027年1月3日に開かれます。", Status.Scheduled)]
+    [DataRow("12月6日（日）の回は、雨予報のため中止になりました。", Status.Scheduled)]
+    [DataRow("中止になった12月の回と同じ会場。", Status.Scheduled)]
+    [DataRow("1月3日（日）の回は、雨予報のため中止になりました。", Status.Cancelled)]
+    [DataRow("12月6日の回は1月10日に延期しました。", Status.Scheduled)]
+    [DataRow("雨予報のため2月7日（日）に延期しました。", Status.Postponed)]
+    [DataRow("1月3日の回は2月7日に延期しました。", Status.Postponed)]
+    public void 長い説明文では決まった言い方だけを読む(string text, Status expected) => Assert.AreEqual(expected, Text.ReadStatus(text, (D("2027-01-02"), D("2027-01-04"))));
 
     [TestMethod]
     [DataRow("両日とも9時～15時（雨天延期1/23，1/24）", "2027-01-17", "2027-01-23,2027-01-24")]

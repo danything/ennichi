@@ -51,18 +51,21 @@ public static partial class Text
 
     /// <summary>
     /// 中止・延期の文を読む。「雨天中止」のような開催の条件は数えない。
-    /// 決まった言い方 (中止となりました) 以外も中止とみなす。長い説明文では、過去の話や注意書きが混ざるので <paramref name="decidedOnly"/> にする
+    /// 決まった言い方 (中止となりました) 以外も中止とみなす。長い説明文では、過去の話や注意書きが混ざるので、
+    /// 催しの日 (<paramref name="days"/>) を渡して、決まった言い方だけを読み、ほかの日の回の話を除く
     /// </summary>
-    public static Status ReadStatus(string? s, bool decidedOnly = false)
+    public static Status ReadStatus(string? s, (DateOnly Start, DateOnly End)? days = null)
     {
         var found = Status.Scheduled;
-        foreach (var sentence in Sentence().Split(NotEvent().Replace(s ?? "", "")))
+        s = string.Join('。', (s ?? "").Split('。', '\n').Where(l => days is not { } on || !MentionsAnyDay(PutOff().Replace(Narrow(l), ""))
+            || Enumerable.Range(0, on.End.DayNumber - on.Start.DayNumber + 1).Any(i => Mentions(l, on.Start.AddDays(i)))));
+        foreach (var sentence in Sentence().Split(NotEvent().Replace(s, "")))
         {
             if (Stop().Match(sentence) is not { Success: true } stop) continue;
             if (Doubt().IsMatch(sentence)) continue;
             // 「雨天中止となります」は条件、「雨天のため中止します」は知らせ
             var actual = Decided().IsMatch(sentence)
-                || ((!decidedOnly || Will().IsMatch(sentence)) && (Because().IsMatch(sentence) || !Weather().IsMatch(sentence)));
+                || ((days is null || Will().IsMatch(sentence)) && (Because().IsMatch(sentence) || !Weather().IsMatch(sentence)));
             if (!actual) continue;
             if (stop.Value == "中止") return Status.Cancelled;
             found = Status.Postponed;
@@ -133,8 +136,11 @@ public static partial class Text
     private static partial Regex Decided();
     [GeneratedRegex("(中止|延期)(と|に)?(いた)?(します|なります)")]
     private static partial Regex Will();
-    [GeneratedRegex("場合|時は|時に|際は|判断|有無|可能性|こと(が|も)|かどうか|なら|なし|ありません|せず|前回|昨年|去年|以前")]
+    [GeneratedRegex("場合|時は|時に|際は|判断|有無|可能性|こと(が|も)|かどうか|なら|なし|ありません|せず|前回|昨年|去年|以前|(中止|延期)[にと]なった[0-9０-９前先]")]
     private static partial Regex Doubt();
+    // 「2月7日(日)に延期」。延期した先は、催しの日と違ってよい
+    [GeneratedRegex(@"\d+[月/]\d+日?(\(.\))?(?=[にへ]延期)")]
+    private static partial Regex PutOff();
     [GeneratedRegex("雨|荒天|悪天|天候|台風|強風|雪|雷|気象|警報")]
     private static partial Regex Weather();
     [GeneratedRegex("(ため|により|につき).*(中止|延期)")]

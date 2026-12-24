@@ -40,8 +40,7 @@ public static class Ical
             Line($"DTSTART;VALUE=DATE:{Day(e.Start)}");
             Line($"DTEND;VALUE=DATE:{Day(e.End.AddDays(1))}");
             Prop("SUMMARY", (e.Mark is { } mark ? $"【{mark}】" : "") + e.Name);
-            if (string.Join(' ', new[] { e.Venue, e.Address ?? e.Pref }.OfType<string>()) is { Length: > 0 } place) Prop("LOCATION", place);
-            if (e.Geo is { } geo) Line(string.Create(CultureInfo.InvariantCulture, $"GEO:{geo.Lat};{geo.Lng}"));
+            if (string.Join(' ', new[] { e.Address ?? e.Pref, e.Venue }.OfType<string>()) is { Length: > 0 } place) Prop("LOCATION", place);
             Prop("DESCRIPTION", string.Join('\n', ((string?[])
             [
                 e.Hours,
