@@ -6,14 +6,23 @@
 @{
     var f = Model.Filter;
 }
-<h1>催し</h1>
+<div class="head">
+    <h1>催し</h1>
+    <nav class="chips views" aria-label="見かた">
+        <a class="chip pick-line" href="@f.ToList.Url" aria-current="@(f.Calendar ? null : "true")">一覧</a>
+        <a class="chip pick-line" href="@f.ToCalendar.Url" aria-current="@(f.Calendar ? "true" : null)">カレンダー</a>
+    </nav>
+</div>
 <nav class="filters" aria-label="絞り込み">
-    <div class="chips">
-        @foreach (var (key, label) in Filter.Periods)
-        {
-            <a class="chip pick-line" href="@((f with { Period = key }).Url)" aria-current="@(f.Period == key ? "true" : null)">@label</a>
-        }
-    </div>
+    @if (!f.Calendar)
+    {
+        <div class="chips">
+            @foreach (var (key, label) in Filter.Periods)
+            {
+                <a class="chip pick-line" href="@((f with { Period = key }).Url)" aria-current="@(f.Period == key ? "true" : null)">@label</a>
+            }
+        </div>
+    }
     <div class="chips">
         @foreach (var g in Genre.All.Append(Genre.None))
         {
@@ -31,13 +40,17 @@
     </details>
 </nav>
 <div class="head">
-    <p class="small muted num">@Model.Events.Count 件</p>
+    <p class="small muted num">@(Model.Calendar?.Count ?? Model.Events.Count) 件</p>
     <form method="post" action="/feeds">
         <input type="hidden" name="query" value="@f.Query" />
         <button>この条件で購読 URL を作る</button>
     </form>
 </div>
-@if (Model.Events.Count == 0)
+@if (Model.Calendar is { } calendar)
+{
+    @await RenderPartialAsync(Month.Create(calendar))
+}
+@if ((Model.Calendar?.Count ?? Model.Events.Count) == 0)
 {
     <p class="empty-state bold">当てはまるものはありません</p>
 }
@@ -48,13 +61,7 @@
         <ul class="item-list">
             @foreach (var e in day)
             {
-                <li>
-                    <a class="item" href="/events/@e.Id">
-                        <span>@await RenderPartialAsync(Mark.Create(e)) @e.Name</span>
-                        <span class="small muted">@Format.Place(e.Pref, e.Venue)@(e.End > e.Start ? $"・{Format.Day(e.End)}まで" : "")</span>
-                        <span class="small muted">@(e.Genres is [] ? Genre.None : string.Join('・', e.Genres))@(e.Gone ? "・掲載サイトから消えています" : "")</span>
-                    </a>
-                </li>
+                @await RenderPartialAsync(Item.Create(e))
             }
         </ul>
     </section>

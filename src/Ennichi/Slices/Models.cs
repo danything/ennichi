@@ -3,7 +3,9 @@ namespace Ennichi.Slices;
 /// <param name="Path">ナビのいまいる場所。ログインの外の画面は null でナビを出さない</param>
 public sealed record LayoutModel(string Title, string? Path);
 
-public sealed record HomeModel(Filter Filter, DateOnly Today, IReadOnlyList<CarEvent> Events, IReadOnlyList<string> Prefs);
+/// <param name="Events">一覧に出す催し</param>
+/// <param name="Calendar">カレンダーを見ているときだけ。一覧なら null</param>
+public sealed record HomeModel(Filter Filter, DateOnly Today, IReadOnlyList<CarEvent> Events, IReadOnlyList<string> Prefs, Calendar? Calendar = null);
 
 public sealed record GenreFormModel(CarEvent Event, bool Review);
 
