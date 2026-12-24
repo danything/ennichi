@@ -19,6 +19,8 @@
 | `DB_PATH` | `data/ennichi.db` | SQLite のファイル。同じフォルダの `keys/` にログインの鍵を置く |
 | `PORT` | `8080` | 待ち受け。平文の HTTP なので、前に HTTPS の Gateway を置く |
 
+コンテナは `ghcr.io/danything/ennichi` です。利用者は uid 1000 で、`/app/data` にボリュームを付けます。
+
 ログインが要らないのは `/healthz`、CSS とアイコン、`/ical/<長い文字列>.ics` だけです。購読 URL はアプリのログに出ません。前に置く Gateway やプロキシのアクセスログにも、`/ical/` のパスを残さないでください。
 
 ## 開発
