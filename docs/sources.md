@@ -17,8 +17,8 @@
 | [SHOUEI NET SHOP](https://www.shoueinetshop.com/event/) | スワップミート・部品交換会。中止も載る | 利用規約が見当たらない | `/wp-admin/` だけ禁止 | 専用 (決まった並び) |
 | [エクスチェンジマート](https://exchangemart.xsrv.jp/sched.html) | 主催者の公式 | 利用規約が見当たらない | 無い | 専用 (HTML のコメントに古い注意書きがあるので除く) |
 | [よねおやじ旧車催事暦](https://www.midoriga-oka.com/yog/ivc2612.htm) | 旧車 (月ごと、Shift_JIS) | 利用規約が見当たらない ([使い方](https://www.midoriga-oka.com/yog/torisetu.htm)) | 無い | 専用。今月から、ページがある月まで (最長 12 か月) |
-| [カーイベントナビ](https://careventnavi.jp/) | SNS の告知から作った記事 | 禁止の記載なし ([このサイトについて](https://careventnavi.jp/about/)) | `/wp-admin/` だけ禁止 | 記事から専用 |
-| [カーレンダー](https://event.carlife.dev/calendar) | 全国。Instagram と X の告知から集めたもの | 利用規約が見当たらない | 無い | 専用 |
+| [カーイベントナビ](https://careventnavi.jp/) | SNS の告知から作った記事 | 禁止の記載なし ([このサイトについて](https://careventnavi.jp/about/)) | `/wp-admin/` だけ禁止 | 一覧 (20 ページほど) から専用。記事は 600 本ほどあるので開かない。消防と警察の催し、1 か月を超える展示は除く |
+| [カーレンダー](https://event.carlife.dev/calendar) | 全国。Instagram と X の告知から集めたもの | 利用規約が見当たらない | 無い | 一覧から詳細のページを専用で読む |
 | [showono.com](https://showono.com/carevent2027-1/) | アメ車・カスタム系。月ごとのまとめ記事 | 利用規約が見当たらない | `/wp-admin/` だけ禁止 | 月 1 記事を専用で読む。記事は「カーイベント」のタグの一覧で見つける (RSS は 10 本で流れる) |
 
 ### 見張るページ

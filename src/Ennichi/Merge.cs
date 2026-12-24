@@ -16,6 +16,8 @@ public sealed record CarEvent(long Id, IReadOnlyList<Listing> Listings)
     public string? Pref => First(l => l.Pref);
     public string? Venue => First(l => l.Venue);
     public string? Address => First(l => l.Address);
+    /// <summary>会場。分からなければ市</summary>
+    public string? Where => Venue ?? Text.City(Address);
     public string? Hours => First(l => l.Hours);
     public string? Fee => First(l => l.Fee);
     public DateTimeOffset ChangedAt => Listings.Max(l => l.ChangedAt);
@@ -89,8 +91,8 @@ public static class Merge
     {
         if (!Days(a).Any(x => Days(b).Any(y => x.From <= y.To && y.From <= x.To))) return default;
         var name = Similarity.Of(a.Name, b.Name);
-        // 会場が分からないか似ていなくても、市が同じで名前が似ていれば同じ催し
-        var near = Near(a, b) ?? (name >= 0.6 && SameCity(a, b) ? true : null);
+        // 会場が分からないか似ていなくても、市が同じで名前が似ているか、県と名前が同じなら同じ催し
+        var near = Near(a, b) ?? (name >= 0.6 && SameCity(a, b) || SameName(a, b) ? true : null);
         var verdict = (near, name) switch
         {
             (true, >= 0.6) => Verdict.Same,
@@ -102,6 +104,8 @@ public static class Merge
 
     static IEnumerable<(DateOnly From, DateOnly To)> Days(Listing l) =>
         [(l.Start, l.End), .. l.Reserve.Select(d => (d, d)), .. l.Before is { } b ? [(b, b)] : Array.Empty<(DateOnly, DateOnly)>()];
+
+    static bool SameName(Listing a, Listing b) => a.Pref is not null && a.Pref == b.Pref && Similarity.Normalize(a.Name) is { Length: >= 6 } x && x == Similarity.Normalize(b.Name);
 
     static bool SameCity(Listing a, Listing b) => a.Pref is not null && a.Pref == b.Pref && a.Address is { } x && b.Address is { } y
         && (Text.City(x) is { } cx && y.Contains(cx, StringComparison.Ordinal) || Text.City(y) is { } cy && x.Contains(cy, StringComparison.Ordinal));

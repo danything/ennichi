@@ -55,7 +55,7 @@
                 <li>
                     <a class="item" href="/events/@e.Id">
                         <span>@await RenderPartialAsync(Mark.Create(e)) @e.Name</span>
-                        <span class="small muted">@Format.Place(e.Pref, e.Venue)@(e.End > e.Start ? $"・{Format.Day(e.End)}まで" : "")</span>
+                        <span class="small muted">@Format.Place(e.Pref, e.Where)@(e.End > e.Start ? $"・{Format.Day(e.End)}まで" : "")</span>
                         <span class="small muted">@(e.Genres is [] ? Genre.None : string.Join('・', e.Genres))@(e.Gone ? "・掲載サイトから消えています" : "")</span>
                     </a>
                 </li>
