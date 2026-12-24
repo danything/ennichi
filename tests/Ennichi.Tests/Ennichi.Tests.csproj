@@ -1,0 +1,11 @@
+<Project Sdk="MSTest.Sdk">
+  <!-- MSTest.Sdk のバージョンは global.json の msbuild-sdks -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <MSTestAnalysisMode>All</MSTestAnalysisMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Ennichi/Ennichi.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+</Project>

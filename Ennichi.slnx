@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Ennichi/Ennichi.csproj" />
+  <Project Path="tests/Ennichi.Tests/Ennichi.Tests.csproj" />
+</Solution>

@@ -1,0 +1,76 @@
+namespace Ennichi.Tests;
+
+[TestClass]
+public sealed class TextTests
+{
+    [TestMethod]
+    // 開催の条件
+    [DataRow("6時～11時（雨天中止）", Status.Scheduled)]
+    [DataRow("小雨決行、荒天中止", Status.Scheduled)]
+    [DataRow("雨天中止となります", Status.Scheduled)]
+    [DataRow("9時～14時（雨天中止、開催の判断は前日正午頃）", Status.Scheduled)]
+    [DataRow("台風の場合は中止となります", Status.Scheduled)]
+    [DataRow("天候により中止することがあります", Status.Scheduled)]
+    [DataRow("悪天候による延期はありません", Status.Scheduled)]
+    [DataRow("7月19日(延期日7月26日)", Status.Scheduled)]
+    [DataRow("前回は中止となりました", Status.Scheduled)]
+    [DataRow("会場内での販売中止", Status.Scheduled)]
+    // 本当の中止と延期
+    [DataRow("≪中止となりました。≫部品交換会", Status.Cancelled)]
+    [DataRow("【開催中止】春の集い", Status.Cancelled)]
+    [DataRow("雨天のため中止します", Status.Cancelled)]
+    [DataRow("部品交換会（雨天中止）は中止になりました", Status.Cancelled)]
+    [DataRow("10/4に延期となりました", Status.Postponed)]
+    public void 中止と雨天中止を見分ける(string text, Status expected) => Assert.AreEqual(expected, Text.ReadStatus(text));
+
+    [TestMethod]
+    [DataRow("騒音が続くと開催中止に追い込まれるかもしれない", Status.Scheduled)]
+    [DataRow("今回は中止いたします。", Status.Cancelled)]
+    [DataRow("会場の都合で中止になりました。", Status.Cancelled)]
+    public void 長い説明文では決まった言い方だけを読む(string text, Status expected) => Assert.AreEqual(expected, Text.ReadStatus(text, decidedOnly: true));
+
+    [TestMethod]
+    [DataRow("両日とも9時～15時（雨天延期1/23，1/24）", "2027-01-17", "2027-01-23,2027-01-24")]
+    [DataRow("延期日7月26日", "2026-07-19", "2026-07-26")]
+    [DataRow("予備日は１月３日です", "2026-12-27", "2027-01-03")]
+    [DataRow("雨天延期、9時から", "2027-01-17", "")]
+    [DataRow("前回10/4のリベンジ", "2027-01-17", "")]
+    public void 予備日を読む(string text, string start, string expected) =>
+        Assert.AreEqual(expected, string.Join(',', Text.Reserve(text, D(start)).Select(d => $"{d:yyyy-MM-dd}")));
+
+    [TestMethod]
+    public void HTMLを字にする() =>
+        Assert.AreEqual("朝6時<から\n11時 & 昼", Text.Plain("<b>朝6時<から<br />11時 <!-- 古い\n注意書き --> &amp;\n昼</b><script>x</script>"));
+
+    [TestMethod]
+    [DataRow("≪中止となりました。≫\nあおぞら部品交換会", "あおぞら部品交換会")]
+    [DataRow("SUNDAY MARKET\n日曜市\n≪同時開催≫朝の集い", "SUNDAY MARKET 日曜市")]
+    public void 名前から知らせと同時開催を除く(string title, string expected) => Assert.AreEqual(expected, Text.Name(title));
+
+    [TestMethod]
+    [DataRow("港の広場（千葉県見本市1-2）", "港の広場", "千葉県見本市1-2")]
+    [DataRow("千葉県見本市1-2", null, "千葉県見本市1-2")]
+    [DataRow("市役所の駐車場（2会場）", "市役所の駐車場（2会場）", null)]
+    public void 会場と住所を分ける(string text, string? venue, string? address) => Assert.AreEqual((venue, address), Text.Place(text));
+
+    [TestMethod]
+    public void 料金は金額のある文だけ() =>
+        Assert.AreEqual("入場料1,000円、駐車場無料", Text.Fee("入場料1,000円。\n詳細はリンク先をご確認下さい。\n駐車場無料"));
+
+    [TestMethod]
+    [DataRow("第3回 あおぞら部品交換会", "スワップミート")]
+    [DataRow("SWAP MEET 2027", "スワップミート")]
+    [DataRow("鉄道部品交換会", "")]
+    [DataRow("春の旧車ミーティング＆フリーマーケット", "フリマ,ミーティング")]
+    [DataRow("モーターショー\nビジネスデイ", "展示・ショー,法人")]
+    [DataRow("サーキット走行会", "走行会")]
+    [DataRow("ギャラリーとスタンプラリー", "")]
+    [DataRow("年末カウントダウン", "")]
+    public void ジャンルを決める(string title, string expected) => Assert.AreEqual(expected, string.Join(',', Genre.Of(title)));
+
+    [TestMethod]
+    public void 説明文からはスワップミートとフリマだけを読む() =>
+        Assert.AreEqual("フリマ,展示・ショー", string.Join(',', Genre.Of("春のカーショー", "フリーマーケットもあります。ツーリングの途中にどうぞ")));
+
+    public static DateOnly D(string s) => DateOnly.ParseExact(s, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+}
