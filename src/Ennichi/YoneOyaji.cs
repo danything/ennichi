@@ -23,7 +23,10 @@ public static partial class YoneOyaji
                 // まだ作られていない月
                 break;
             }
-            foreach (var l in Read(html, url, month).Where(l => l.End >= c.Today))
+            var rows = Read(html, url, month).ToList();
+            // 去年の表が残っている月がある。催しはほとんど土日なので、曜日が合わなければ飛ばす
+            if (rows.Count >= 6 && rows.Count(l => l.Start.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) * 2 < rows.Count) continue;
+            foreach (var l in rows.Where(l => l.End >= c.Today))
             {
                 c.Save(l);
                 seen.Add(l.Key);
