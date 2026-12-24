@@ -122,12 +122,23 @@ X も Instagram も画面の自動取得は規約で禁止なので、公式の 
 
 ### 検索エンジンで見つける
 
-掲載サイトにも見張っている主催者にも無い催しを見つけるために、[Brave の検索 API](https://brave.com/search/api/) を使う。Google と Bing の API は新しく使えず、検索結果の画面は robots.txt が自動の取得を禁じているので取らない。
+掲載サイトにも見張っている主催者にも無い催しを、[Tavily の検索 API](https://docs.tavily.com/documentation/api-credits) で毎週探す。
 
-- 画面の「探す」を押したときだけ、「スワップミート」「部品交換会」と月や県を組み合わせた 20 語ほどを探す。`site:instagram.com` のように、SNS だけも探す。木曜の通知に「探す」へのリンクを付ける。
-- 結果はその場で見せるだけで、保存も Matrix への送信もしない ([規約](https://api-dashboard.search.brave.com/terms-of-service)が、一時的なものを除き保存を禁じているため)。登録済みの催しの URL は除く。リンク先は自動で開かない。
-- 良いものは、下の「手で送る」で登録する。何度も出てくるサイトは、規約を確かめて掲載サイトに足す。
-- 1,000 回で 5 ドル。週 1 回押すなら月 0.5 ドルほどで、毎月 5 ドルの無料の枠に収まる (カードの登録は要る)。押せるのは 1 日 3 回までにする。
+| 候補 | 結果の保存 | 1,000 回の料金 |
+| --- | --- | --- |
+| **Tavily** | [規約](https://www.tavily.com/terms)に、禁止は見当たらない | 月 1,000 回まで無料 (カードの登録も要らない) |
+| [Perplexity](https://docs.perplexity.ai/docs/getting-started/pricing) | [規約](https://www.perplexity.ai/hub/legal/perplexity-api-terms-of-service)で、出力は使う側のもの | 5 ドル |
+| [Mojeek](https://www.mojeek.com/services/search/web-search-api/) | 上のプランなら可 | 3 ポンド |
+| [Brave](https://api-dashboard.search.brave.com/terms-of-service) | 一時的なものを除き禁止 | 5 ドル |
+| [Exa](https://exa.ai/terms) | 書面の許可が要る | 4 ドルから |
+
+Google と Bing の API は新しく使えない。検索結果の画面は robots.txt が自動の取得を禁じているので取らない。
+
+- 週 1 回、木曜の一覧の前に、「スワップミート」「部品交換会」と月や県を組み合わせた 20 語ほどを、`search_depth` は `basic` (1 回 1 クレジット) で探す。月 100 回ほどなので、無料の枠に収まる。
+- 返ってきた題名と抜粋だけを LLM で読み、催しらしいものを確認待ちに入れる。リンク先は自動で開かない。
+- 規約で取れないサイト ([sources.md](sources.md)) と、X・Instagram は、API の `exclude_domains` (150 件まで) で検索の対象から外す。
+- 何度も出てくるサイトは、規約を確かめて掲載サイトに足す。
+- 日本語の催しがどれだけ見つかるかは、**作る前に試して確かめる。** 足りなければ Perplexity と比べる。
 
 ### 手で送る
 
