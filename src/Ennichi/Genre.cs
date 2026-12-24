@@ -64,7 +64,7 @@ public static partial class Genre
     private static partial Regex TradeRule();
     [GeneratedRegex(@"試乗|乗り比べ|乗りくらべ|(乗車|運転|登坂|キット|装着|整備士|走行)体験|体験(会|イベント)|講習|初売り|(中古車|ジャンボ)(まつり|フェア|市)|(中古車|新型|先行|無人)[^\s|｜]*(展示|フェア|フェスタ|即決|バザール)|実車展示[|｜]|商談会|内覧会")]
     private static partial Regex TryRule();
-    [GeneratedRegex("旧車|(クラシック|オールド|レトロ|ヒストリック|ビンテージ|ヴィンテージ|カスタム)カー|旧型車|名車|大集合|祭典|デコトラ|アートトラック|痛車|ドレスアップ")]
+    [GeneratedRegex("旧車|(クラシック|オールド|レトロ|ヒストリック|ビンテージ|ヴィンテージ|カスタム)カー|旧型車|名車|大集合|祭典|デコトラ|アートトラック|痛車|ドレスアップ|ショーイベント")]
     private static partial Regex OldCarRule();
     [GeneratedRegex("フェア(?!レディ|ウェイ)")]
     private static partial Regex FairRule();

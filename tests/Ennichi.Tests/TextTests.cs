@@ -105,6 +105,8 @@ public sealed class TextTests
     [DataRow("フェアレディZの集い", "ミーティング")]
     [DataRow("昭和レトロカー", "展示・ショー")]
     [DataRow("旧車ミーティング", "ミーティング")]
+    [DataRow("あおぞら\nショーイベント", "展示・ショー")]
+    [DataRow("朝のオフ会\nショーイベント", "ミーティング")]
     public void ジャンルを決める(string title, string expected) => Assert.AreEqual(expected, string.Join(',', Genre.Of(title)));
 
     [TestMethod]
