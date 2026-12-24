@@ -6,3 +6,6 @@
 # .NET
 bin/
 obj/
+
+# Dockerfile が置く
+/src/Ennichi/wwwroot/blades.css

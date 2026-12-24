@@ -1,11 +1,11 @@
 @inherits RazorSlice<CarEvent>
 <dialog id="e@(Model.Id)" aria-labelledby="t@(Model.Id)" closedby="any">
-    <div class="modal">
-        <div class="modal-head">
+    <article>
+        <header>
+            <button rel="prev" aria-label="閉じる" command="close" commandfor="e@(Model.Id)"></button>
             <h2 id="t@(Model.Id)">@Model.Name</h2>
-            <button class="secondary" command="close" commandfor="e@(Model.Id)">閉じる</button>
-        </div>
+        </header>
         @await RenderPartialAsync(Detail.Create(Model))
         <p class="small"><a href="/events/@Model.Id">この催しのページ</a></p>
-    </div>
+    </article>
 </dialog>
