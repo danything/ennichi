@@ -29,4 +29,4 @@
 dotnet run --project tests/Ennichi.Tests
 ```
 
-`dotnet run --project src/Ennichi` で起動すると、掲載サイトを実際に取ります (同じサイトへは 10 秒ずつ空け、1 日 1 回)。手元では何度も起動し直さず、`data/ennichi.db` を残しておいてください。
+`dotnet run --project src/Ennichi` で起動すると、掲載サイトを実際に取ります (同じサイトへは 10 秒ずつ空け、1 日 1 回)。画面の CSS の一部 (Blades) は Dockerfile が取るので、見た目はイメージで確かめます。手元では何度も起動し直さず、`data/ennichi.db` を残しておいてください。

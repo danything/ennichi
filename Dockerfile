@@ -6,6 +6,13 @@ COPY global.json Directory.Build.props ./
 COPY src/Ennichi/Ennichi.csproj src/Ennichi/
 RUN dotnet restore src/Ennichi -r linux-x64
 COPY src/ src/
+# 画面の土台とモーダルの CSS (Blades) は、npm の配布物から使う部品だけを取る
+# renovate: datasource=npm depName=@sveti/blades
+ARG BLADES_VERSION=3.1.6
+ADD https://registry.npmjs.org/@sveti/blades/-/blades-${BLADES_VERSION}.tgz /tmp/blades.tgz
+RUN tar xzf /tmp/blades.tgz -C /tmp && mkdir -p /out/app/licenses/blades && cp /tmp/package/LICENSE.md /out/app/licenses/blades/ \
+ && cd /tmp/package/css/layered \
+ && cat variables.css layout/document.css components/card.css components/modal.css components/modal-modern.css utilities.css > /src/src/Ennichi/wwwroot/blades.css
 RUN dotnet publish src/Ennichi --no-restore -r linux-x64 -p:CopyOutputSymbolsToPublishDirectory=false -o /out/app \
  && mkdir /out/data
 # 実行ファイルに入るパッケージのライセンス。文を同梱しないものは、下で上流のタグから取る。パッケージのバージョンを上げたら、タグも合わせる (Microsoft のものは .NET と同じ MIT)
