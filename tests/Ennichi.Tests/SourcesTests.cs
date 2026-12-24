@@ -225,7 +225,7 @@ public sealed class SourcesTests
         var known = new Dictionary<string, Listing>
         {
             ["2"] = new() { Key = "2", Name = "近い", Start = D("2027-01-10"), End = D("2027-01-10"), Url = "" },
-            ["3"] = new() { Key = "3", Name = "遠い", Start = far, End = far, Url = "" },
+            ["3"] = new() { Key = "3", Name = "遠い", Start = far, End = far, Url = "", GenreVersion = Genre.Version },
             ["4"] = new() { Key = "4", Name = "日付が変わった", Start = far, End = far, Url = "" },
         };
         var seen = await DupCar.CollectAsync(new(url =>

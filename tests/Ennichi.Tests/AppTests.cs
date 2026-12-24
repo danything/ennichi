@@ -213,24 +213,20 @@ public sealed partial class AppTests
     }
 
     [TestMethod]
-    public async Task 確認待ちと未分類を片付ける()
+    public async Task 確認待ちを片付ける()
     {
         await using var host = await StartAsync();
         var review = await host.Http.GetStringAsync("/review", Ct);
         Assert.Contains("同じ催しか", review);
-        Assert.Contains("静かな催し", review);
+        Assert.DoesNotContain("静かな催し", review);
+        Assert.Contains("未分類", await host.Http.GetStringAsync("/events/3", Ct));
 
         await host.PostAsync("/decisions", Ct, ("a", "1"), ("b", "2"), ("same", "yes"));
-        await host.PostAsync("/events/3/genres", Ct, ("genre", "その他"), ("genre", "でたらめ"), ("back", "review"));
         Assert.Contains("確認するものはありません", await host.Http.GetStringAsync("/review", Ct));
-        Assert.AreSequenceEqual([Genre.Other], host.Store.Listings(D("2027-01-01"))[2].Manual!);
 
-        // 分けて、ジャンルも規則に戻す
         Assert.Contains("別の催しに分ける", await host.Http.GetStringAsync("/events/1", Ct));
         await host.PostAsync("/events/1/split", Ct, ("listing", "2"));
         Assert.DoesNotContain("別の催しに分ける", await host.Http.GetStringAsync("/events/1", Ct));
-        await host.PostAsync("/events/3/genres", Ct);
-        Assert.IsNull(host.Store.Listings(D("2027-01-01"))[2].Manual);
         Assert.DoesNotContain("同じ催しか", await host.Http.GetStringAsync("/review", Ct));
     }
 

@@ -12,7 +12,7 @@ public sealed record Feed(long Id, string Token, string Query);
 /// <summary>SQLite の DB。催しの事実は 1 列の JSON に入れ、絞り込みは読んでから行う (数百件なので足りる)</summary>
 public sealed class Store
 {
-    /// <summary>i 番目 (0 から) がスキーマのバージョン i + 1。変えるときは末尾に足す</summary>
+    /// <summary>i 番目 (0 から) がスキーマのバージョン i + 1。変えるときは末尾に足す。listing.genres は使っていない (前のイメージに戻せるように残す)</summary>
     static readonly string[] Migrations =
     [
         """
@@ -77,7 +77,7 @@ public sealed class Store
 
     /// <summary><paramref name="since"/> より後に終わる掲載</summary>
     public List<Listing> Listings(DateOnly since) =>
-        Query("SELECT id, source, key, gone, changedAt, facts, genres FROM listing WHERE end >= @since ORDER BY id", r =>
+        Query("SELECT id, source, key, gone, changedAt, facts FROM listing WHERE end >= @since ORDER BY id", r =>
             JsonSerializer.Deserialize(r.GetString(5), StoreJson.Default.Listing)! with
             {
                 Id = r.GetInt64(0),
@@ -85,14 +85,13 @@ public sealed class Store
                 Key = r.GetString(2),
                 Gone = r.GetBoolean(3),
                 ChangedAt = DateTimeOffset.Parse(r.GetString(4), CultureInfo.InvariantCulture),
-                Manual = r.IsDBNull(6) ? null : JsonSerializer.Deserialize(r.GetString(6), StoreJson.Default.StringArray),
             }, ("@since", Day(since)));
 
-    /// <summary>掲載を入れるか、新しい中身にする。手で付けたジャンルは残す</summary>
+    /// <summary>掲載を入れるか、新しい中身にする</summary>
     public void Save(Listing l) => Execute("""
         INSERT INTO listing (source, key, end, changedAt, facts) VALUES (@source, @key, @end, @now, @facts)
         ON CONFLICT (source, key) DO UPDATE SET end = @end, gone = 0, facts = @facts, changedAt = iif(facts = @facts AND gone = 0, changedAt, @now)
-        """, ("@source", l.Source), ("@key", l.Key), ("@end", Day(l.End)), ("@now", Now), ("@facts", JsonSerializer.Serialize(l, StoreJson.Default.Listing)));
+        """, ("@source", l.Source), ("@key", l.Key), ("@end", Day(l.End)), ("@now", Now), ("@facts", JsonSerializer.Serialize(l with { GenreVersion = Genre.Version }, StoreJson.Default.Listing)));
 
     /// <summary>掲載サイトから消えたものに印を付ける。終わった催しはそのまま</summary>
     public void MarkGone(string source, IReadOnlySet<string> seen, DateOnly today) => Execute("""
@@ -106,9 +105,6 @@ public sealed class Store
 
     public void Decide(long a, long b, bool same) => Execute("INSERT INTO decision (a, b, same) VALUES (@a, @b, @same) ON CONFLICT (a, b) DO UPDATE SET same = @same",
         ("@a", Math.Min(a, b)), ("@b", Math.Max(a, b)), ("@same", same));
-
-    public void SetGenres(long id, string[]? genres) => Execute("UPDATE listing SET genres = @genres, changedAt = @now WHERE id = @id",
-        ("@id", id), ("@now", Now), ("@genres", genres is null ? null : JsonSerializer.Serialize(genres, StoreJson.Default.StringArray)));
 
     public List<Feed> Feeds() => Query("SELECT id, token, query FROM feed ORDER BY id", r => new Feed(r.GetInt64(0), r.GetString(1), r.GetString(2)));
 

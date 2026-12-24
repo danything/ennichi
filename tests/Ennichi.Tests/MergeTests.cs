@@ -96,13 +96,19 @@ public sealed class MergeTests
     }
 
     [TestMethod]
-    public void 値は公式から採りジャンルは手で付けたものを優先する()
+    public void 値は公式から採りジャンルは合わせる()
     {
         var a = L(1, "shouei", "2輪のスワップミート エクスチェンジマート") with { Hours = "6時～11時", Fee = "1,000円", Genres = [Genre.Meeting] };
         var b = L(2, "exchangemart", "エクスチェンジマート") with { Hours = "朝6時から11時", Genres = [Genre.Swap] };
         var e = Merge.Run([a, b], []).Events.Single();
         Assert.AreEqual((1, "エクスチェンジマート", "朝6時から11時", "1,000円"), (e.Id, e.Name, e.Hours, e.Fee));
         Assert.AreSequenceEqual(new[] { Genre.Swap, Genre.Meeting }, e.Genres);
-        Assert.AreSequenceEqual(new[] { Genre.Other }, Merge.Run([a with { Manual = [Genre.Other] }, b], []).Events.Single().Genres);
+    }
+
+    [TestMethod]
+    public void 別の回のジャンルを引き継ぐ()
+    {
+        var events = Merge.Run([L(1, "yoneoyaji", "第3回 あおぞらサンデー") with { Genres = [Genre.Meeting] }, L(2, "yoneoyaji", "第4回 あおぞらサンデー", "2027-02-14"), L(3, "yoneoyaji", "ほかの催し", "2027-02-14")], []).Events;
+        Assert.AreEqual("ミーティング ミーティング ", string.Join(' ', events.Select(e => string.Join(',', e.Genres))));
     }
 }

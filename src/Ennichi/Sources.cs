@@ -47,7 +47,7 @@ public static class Sources
     {
         foreach (var (key, start) in rows)
         {
-            if (c.Known.TryGetValue(key, out var known) && !known.Gone && known.Start == start && start.DayNumber - c.Today.DayNumber > RefreshDays) continue;
+            if (c.Known.TryGetValue(key, out var known) && !known.Gone && known.Start == start && known.GenreVersion == Genre.Version && start.DayNumber - c.Today.DayNumber > RefreshDays) continue;
             try
             {
                 if (read(await c.Get(url(key)), key) is { } listing) c.Save(listing);

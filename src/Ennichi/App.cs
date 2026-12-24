@@ -73,15 +73,6 @@ public static class App
         });
         app.MapGet("/events/{id:long}", IResult (long id, Store store, TimeProvider time) =>
             Load(store, Collector.Today(time)).Events.Find(e => e.Id == id) is { } e ? Event.Create(e) : Results.NotFound());
-        app.MapPost("/events/{id:long}/genres", async Task<IResult> (long id, HttpRequest req, Store store, TimeProvider time) =>
-        {
-            if (Load(store, Collector.Today(time)).Events.Find(e => e.Id == id) is not { } e) return Results.NotFound();
-            var form = await req.ReadFormAsync();
-            // 何も選ばなければ、規則で決めたジャンルに戻す
-            string[] genres = [.. Genre.All.Where(form["genre"].Contains)];
-            foreach (var l in e.Listings) store.SetGenres(l.Id, genres is [] ? null : genres);
-            return Results.Redirect(form["back"] == "review" ? "/review" : $"/events/{id}");
-        });
         // まとまった催しから、掲載を 1 つ分ける
         app.MapPost("/events/{id:long}/split", async Task<IResult> (long id, HttpRequest req, Store store, TimeProvider time) =>
         {
@@ -94,8 +85,7 @@ public static class App
         app.MapGet("/review", IResult (Store store, TimeProvider time) =>
         {
             var today = Collector.Today(time);
-            var (events, doubts) = Load(store, today);
-            return Review.Create(new([.. doubts.Where(d => d.A.End >= today || d.B.End >= today)], [.. events.Where(e => e.End >= today && e.Genres is [])]));
+            return Review.Create(new([.. Load(store, today).Doubts.Where(d => d.A.End >= today || d.B.End >= today)]));
         });
         app.MapPost("/decisions", async Task<IResult> (HttpRequest req, Store store, TimeProvider time) =>
         {
