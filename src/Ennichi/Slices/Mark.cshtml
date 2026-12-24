@@ -1,0 +1,5 @@
+@inherits RazorSlice<CarEvent>
+@if (Model.Mark is { } mark)
+{
+    <span class="tag @(mark.StartsWith("中止", StringComparison.Ordinal) ? "error" : "warning")">@mark</span>
+}

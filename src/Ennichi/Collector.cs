@@ -12,6 +12,7 @@ public sealed class Collector(Store store, HttpClient http, TimeProvider time, I
 
     public static DateOnly Today(TimeProvider time) => DateOnly.FromDateTime(time.GetUtcNow().ToOffset(Japan).DateTime);
 
+    /// <summary>DB を読み書きできなければ、ここの例外でアプリごと終了する (画面も iCal も出せないので、再起動に任せる)</summary>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(5), time);

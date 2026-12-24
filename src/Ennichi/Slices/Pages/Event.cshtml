@@ -1,0 +1,63 @@
+@inherits RazorSlice<CarEvent>
+@implements IUsesLayout<Layout, LayoutModel>
+@functions {
+    public LayoutModel LayoutModel => new(Model.Name, "/");
+}
+<h1>@Model.Name</h1>
+@if (Model.Mark is not null)
+{
+    <p>@await RenderPartialAsync(Mark.Create(Model)) @(Model.Mark.EndsWith("かも", StringComparison.Ordinal) ? "公式の掲載では確かめていません。" : "公式の掲載に出ています。")</p>
+}
+<p class="muted">当日の中止は載らないことがあります。出かける前に公式を見てください。</p>
+<dl class="facts">
+    <dt>日付</dt>
+    <dd class="num">@Format.Range(Model.Listings[0])</dd>
+    @if (Model.Reserve is not [])
+    {
+        <dt>予備日</dt>
+        <dd class="num">@string.Join('・', Model.Reserve.Select(d => Format.Day(d)))</dd>
+    }
+    <dt>会場</dt>
+    <dd>@Format.Place(Model.Pref, Model.Venue)<br />@Model.Address</dd>
+    @if (Model.Hours is not null)
+    {
+        <dt>時間</dt>
+        <dd>@Model.Hours</dd>
+    }
+    @if (Model.Fee is not null)
+    {
+        <dt>料金</dt>
+        <dd>@Model.Fee</dd>
+    }
+    @foreach (var link in Model.Listings.Select(l => l.Link).OfType<string>().Distinct())
+    {
+        <dt>主催者</dt>
+        <dd><a href="@link" rel="noreferrer">@link</a></dd>
+    }
+</dl>
+<section class="section">
+    <h2>掲載サイト</h2>
+    <ul class="item-list">
+        @foreach (var l in Model.Listings)
+        {
+            <li class="item row">
+                <div>
+                    <a href="@l.Url" rel="noreferrer">@Ennichi.Sources.Get(l.Source).Name</a>
+                    <span class="small muted">@l.Name・@Format.Range(l)@(l.Gone ? "・消えています" : "")</span>
+                </div>
+                @if (Model.Listings.Count > 1)
+                {
+                    <form method="post" action="/events/@Model.Id/split">
+                        <input type="hidden" name="listing" value="@l.Id" />
+                        <button class="secondary">別の催しに分ける</button>
+                    </form>
+                }
+            </li>
+        }
+    </ul>
+</section>
+<section class="section">
+    <h2>ジャンル</h2>
+    <p class="small muted">全部外して保存すると、規則で決めたジャンルに戻ります。</p>
+    @await RenderPartialAsync(GenreForm.Create(new(Model, false)))
+</section>

@@ -1,0 +1,43 @@
+@inherits RazorLayoutSlice<LayoutModel>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/app.css" />
+    <title>@Model.Title | ennichi</title>
+</head>
+<body>
+<header class="page bar">
+    <a class="logo" href="/">ennichi</a>
+    @if (Model.Path is not null)
+    {
+        <nav class="links" aria-label="主な画面">
+            @foreach (var l in NavLink.All)
+            {
+                <a class="pick-line" href="@l.Href" aria-current="@(Model.Path == l.Href ? "page" : null)">@l.Label</a>
+            }
+        </nav>
+    }
+</header>
+<main class="page">
+    @await RenderBodyAsync()
+</main>
+@if (Model.Path is not null)
+{
+    <nav class="tabbar" aria-label="主な画面">
+        @foreach (var l in NavLink.All)
+        {
+            <a href="@l.Href" aria-current="@(Model.Path == l.Href ? "page" : null)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@(new HtmlString(l.Icon))</svg>
+                <span class="pick-line">@l.Label</span>
+            </a>
+        }
+    </nav>
+}
+</body>
+</html>

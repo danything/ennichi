@@ -4,6 +4,11 @@ using Microsoft.Data.Sqlite;
 
 namespace Ennichi;
 
+/// <summary>購読 URL</summary>
+/// <param name="Token">URL に入れる、推測できない文字列</param>
+/// <param name="Query"><see cref="Filter.Query"/></param>
+public sealed record Feed(long Id, string Token, string Query);
+
 /// <summary>SQLite の DB。催しの事実は 1 列の JSON に入れ、絞り込みは読んでから行う (数百件なので足りる)</summary>
 public sealed class Store
 {
@@ -25,6 +30,7 @@ public sealed class Store
         CREATE TABLE decision (a INTEGER NOT NULL, b INTEGER NOT NULL, same INTEGER NOT NULL, PRIMARY KEY (a, b));
         CREATE TABLE source (id TEXT PRIMARY KEY, state TEXT NOT NULL);
         """,
+        "CREATE TABLE feed (id INTEGER PRIMARY KEY, token TEXT NOT NULL UNIQUE, query TEXT NOT NULL);",
     ];
 
     readonly string connection;
@@ -100,6 +106,17 @@ public sealed class Store
 
     public void Decide(long a, long b, bool same) => Execute("INSERT INTO decision (a, b, same) VALUES (@a, @b, @same) ON CONFLICT (a, b) DO UPDATE SET same = @same",
         ("@a", Math.Min(a, b)), ("@b", Math.Max(a, b)), ("@same", same));
+
+    public void SetGenres(long id, string[]? genres) => Execute("UPDATE listing SET genres = @genres, changedAt = @now WHERE id = @id",
+        ("@id", id), ("@now", Now), ("@genres", genres is null ? null : JsonSerializer.Serialize(genres, StoreJson.Default.StringArray)));
+
+    public List<Feed> Feeds() => Query("SELECT id, token, query FROM feed ORDER BY id", r => new Feed(r.GetInt64(0), r.GetString(1), r.GetString(2)));
+
+    public void AddFeed(string token, string query) => Execute("INSERT INTO feed (token, query) VALUES (@token, @query)", ("@token", token), ("@query", query));
+
+    public void RenewFeed(long id, string token) => Execute("UPDATE feed SET token = @token WHERE id = @id", ("@id", id), ("@token", token));
+
+    public void DeleteFeed(long id) => Execute("DELETE FROM feed WHERE id = @id", ("@id", id));
 
     public SourceState State(string source) =>
         Query("SELECT state FROM source WHERE id = @id", r => JsonSerializer.Deserialize(r.GetString(0), StoreJson.Default.SourceState)!, ("@id", source)).SingleOrDefault() ?? new();

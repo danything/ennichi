@@ -5,7 +5,11 @@
     <PublishAot>true</PublishAot>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.1" />
+    <!-- OpenIdConnect が引く 10.0.2 に GHSA-jhxf-6qff-p2jg があるので、直したものを直接参照する。11.0.1 以上を引くようになったら消す -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <PackageReference Include="RazorSlices" Version="0.12.2" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ennichi.Tests" />

@@ -2,11 +2,24 @@
 
 車のイベント (スワップミート・部品交換会・フリマ・展示会) を集めて、ジャンルを付け、カレンダーに出すアプリ。名前は縁日から。
 
-いまは掲載サイト 3 つを取って SQLite に入れるところまでです。まず自分用に作り、役に立つものになればアプリも公開するかもしれません。
+いまは掲載サイト 3 つを取り、画面と iCal の購読 URL に出します。まず自分用に作り、役に立つものになればアプリも公開するかもしれません。
 
 - [設計](docs/design.md)
 - [情報源と規約](docs/sources.md): どこから取るか、規約で取れないところ
 - [打診のメールの案](docs/inquiries.md): 規約で取れないところへの相談 (まだ送っていない)
+
+## 環境変数
+
+| 名前 | 既定 | 中身 |
+| --- | --- | --- |
+| `PUBLIC_URL` | (必須) | 外から見た origin (`https://ennichi.example`)。OIDC の戻り先は `<PUBLIC_URL>/login/callback` |
+| `OIDC_ISSUER` | (必須) | IdP の issuer (Entra ID は `https://login.microsoftonline.com/<テナント>/v2.0`) |
+| `OIDC_CLIENT_ID`・`OIDC_CLIENT_SECRET` | (必須) | IdP に登録したアプリ |
+| `OIDC_ROLE` | `user` | 通すアプリのロール (ID トークンの `roles`) |
+| `DB_PATH` | `data/ennichi.db` | SQLite のファイル。同じフォルダの `keys/` にログインの鍵を置く |
+| `PORT` | `8080` | 待ち受け。平文の HTTP なので、前に HTTPS の Gateway を置く |
+
+ログインが要らないのは `/healthz`、CSS とアイコン、`/ical/<長い文字列>.ics` だけです。購読 URL はアプリのログに出ません。前に置く Gateway やプロキシのアクセスログにも、`/ical/` のパスを残さないでください。
 
 ## 開発
 

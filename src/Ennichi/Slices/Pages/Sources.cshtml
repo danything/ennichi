@@ -1,0 +1,28 @@
+@inherits RazorSlice<SourcesModel>
+@implements IUsesLayout<Layout, LayoutModel>
+@functions {
+    public LayoutModel LayoutModel => new("情報源", "/sources");
+}
+<h1>情報源</h1>
+<p class="muted">1 日 1 回、17 時を過ぎたら集めます。</p>
+<ul class="item-list">
+    @foreach (var (source, s) in Model.Sources)
+    {
+        <li class="item">
+            <a href="@source.Home" rel="noreferrer">@source.Name</a>
+            <span class="small muted num">最後に集めた日時: @Format.Time(s.OkAt)・@s.Count 件</span>
+            @if (s.Error is not null)
+            {
+                <span class="small"><span class="tag @(s.Failures > 0 ? "error" : "warning")">@(s.Failures > 0 ? $"{s.Failures} 日続けて失敗" : "注意")</span> @s.Error</span>
+            }
+            @if (s.Stopped)
+            {
+                <form class="actions" method="post" action="/sources/@source.Id/resume">
+                    <span class="small">3 日続けて断られたので、止めています。</span>
+                    <button class="secondary">再開</button>
+                </form>
+            }
+        </li>
+    }
+</ul>
+<form method="post" action="/logout"><button class="secondary">ログアウト</button></form>
