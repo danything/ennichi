@@ -14,5 +14,8 @@ public static class Format
 
     public static string Time(DateTimeOffset? t) => t?.ToOffset(TimeSpan.FromHours(9)) is { } j ? $"{Day(DateOnly.FromDateTime(j.DateTime))} {j:HH:mm}" : "まだ";
 
+    /// <summary>絞り込みに並べる短い名前 (「千葉」「東京」)</summary>
+    public static string Pref(string pref) => pref is "北海道" or Filter.NoPref ? pref : pref[..^1];
+
     public static string Place(string? pref, string? venue) => string.Join(' ', new[] { pref, venue }.OfType<string>()) is { Length: > 0 } s ? s : "会場は未定か不明";
 }
