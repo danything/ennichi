@@ -13,6 +13,10 @@
         <a class="chip pick-line" href="@f.ToCalendar.Url" aria-current="@(f.Calendar ? "true" : null)">カレンダー</a>
     </nav>
 </div>
+@foreach (var w in Model.Waiting)
+{
+    <p class="small muted"><span class="tag warning">@w.Key</span> @string.Join('・', w) をまだ集め終えていません。出ている催しは一部だけです。</p>
+}
 <nav class="filters" aria-label="絞り込み">
     @if (!f.Calendar)
     {

@@ -35,6 +35,16 @@ public sealed class MergeTests
     }
 
     [TestMethod]
+    public void 会場が分からなくても市が同じならまとめる()
+    {
+        var a = L(1, "shouei", "TOKYO AUTO SALON 2027") with { Address = "千葉県見本市1-2" };
+        var b = L(2, "yoneoyaji", "東京オートサロン", venue: null) with { Address = "千葉県見本市" };
+        Assert.AreEqual("1+2 | ", Ids(Merge.Run([a, b], [])));
+        Assert.AreEqual("1 2 | 1?2", Ids(Merge.Run([a, b with { Address = "千葉県港市" }], [])));
+        Assert.AreEqual("1 2 | ", Ids(Merge.Run([a, b with { Name = "痛車の祭典" }], [])));
+    }
+
+    [TestMethod]
     public void 緯度経度があれば1キロで見る()
     {
         var a = L(1, "shouei", "あおぞら部品交換会") with { Lat = 35.5, Lng = 140.1 };

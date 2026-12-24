@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Net;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Ennichi;
 
@@ -7,7 +9,7 @@ namespace Ennichi;
 /// 掲載サイトの 1 回の取得。robots.txt を先に読み、ページの間は 10 秒か Crawl-delay の長いほうを空ける。
 /// 情報源の Home の外と robots.txt の禁止には行かず、転送も追わない
 /// </summary>
-public sealed class Fetcher(HttpClient http, Source source, Func<TimeSpan, CancellationToken, Task> wait, CancellationToken ct)
+public sealed partial class Fetcher(HttpClient http, Source source, Func<TimeSpan, CancellationToken, Task> wait, CancellationToken ct)
 {
     static readonly TimeSpan MinDelay = TimeSpan.FromSeconds(10);
 
@@ -33,8 +35,22 @@ public sealed class Fetcher(HttpClient http, Source source, Func<TimeSpan, Cance
         using var res = await http.GetAsync(url, ct);
         res.EnsureSuccessStatusCode();
         // 転送は追わないので、3xx もここで失敗にする
-        return res.StatusCode == HttpStatusCode.OK ? await res.Content.ReadAsStringAsync(ct) : throw new HttpRequestException($"{url} が {(int)res.StatusCode} を返しました", null, res.StatusCode);
+        return res.StatusCode == HttpStatusCode.OK ? await ReadAsync(res.Content) : throw new HttpRequestException($"{url} が {(int)res.StatusCode} を返しました", null, res.StatusCode);
     }
+
+    /// <summary>応答に文字コードが無ければ、ページの meta に従う (Shift_JIS のページがある)。知らない名前なら UTF-8 とみなす</summary>
+    async Task<string> ReadAsync(HttpContent content)
+    {
+        var bytes = await content.ReadAsByteArrayAsync(ct);
+        var charset = content.Headers.ContentType?.CharSet?.Trim('"') ?? (Charset().Match(Encoding.Latin1.GetString(bytes, 0, Math.Min(bytes.Length, 1024))) is { Success: true } m ? m.Groups[1].Value : "utf-8");
+        var encoding = CodePagesEncodingProvider.Instance.GetEncoding(charset) ?? Encoding.UTF8;
+        // BOM があれば、それに従って取り除く
+        using var reader = new StreamReader(new MemoryStream(bytes), encoding);
+        return await reader.ReadToEndAsync(ct);
+    }
+
+    [GeneratedRegex("""<meta[^>]*charset=["']?([\w-]+)""", RegexOptions.IgnoreCase)]
+    private static partial Regex Charset();
 
     async Task<Robots> ReadRobotsAsync()
     {

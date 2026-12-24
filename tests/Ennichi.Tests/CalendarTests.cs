@@ -58,6 +58,7 @@ public sealed class CalendarTests
     [DataRow("", "2027-01-01")]
     [DataRow("month=2027-01", "2027-01-01")]
     [DataRow("month=2027-13", "2027-01-01")]
+    [DataRow("day=2027-02-31", "2027-01-01")]
     [DataRow("month=2027-03", "2027-03-01")]
     [DataRow("day=2027-03-20&month=2027-02", "2027-03-01")]
     [DataRow("month=0001-01", "2026-12-01")]
