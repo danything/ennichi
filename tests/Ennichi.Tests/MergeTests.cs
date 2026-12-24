@@ -108,7 +108,7 @@ public sealed class MergeTests
     [TestMethod]
     public void 別の回のジャンルを引き継ぐ()
     {
-        var events = Merge.Run([L(1, "yoneoyaji", "第3回 あおぞらサンデー") with { Genres = [Genre.Meeting] }, L(2, "yoneoyaji", "第4回 あおぞらサンデー", "2027-02-14"), L(3, "yoneoyaji", "ほかの催し", "2027-02-14")], []).Events;
-        Assert.AreEqual("ミーティング ミーティング ", string.Join(' ', events.Select(e => string.Join(',', e.Genres))));
+        var events = Merge.Run([L(1, "yoneoyaji", "第3回 あおぞらサンデー") with { Genres = [Genre.Meeting] }, L(2, "yoneoyaji", "第4回 あおぞらサンデー", "2027-02-14"), L(3, "yoneoyaji", "第4回 あおぞらサンデー", "2027-03-14") with { Pref = "静岡県" }, L(4, "yoneoyaji", "第5回 あおぞらサンデー", "2027-04-11") with { Genres = [Genre.Show] }], []).Events;
+        Assert.AreEqual("ミーティング ミーティング  展示・ショー", string.Join(' ', events.Select(e => string.Join(',', e.Genres))));
     }
 }

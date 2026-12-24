@@ -87,12 +87,12 @@ public static class Merge
         var events = group.Values.Distinct()
             .Select(g => new CarEvent(g.Min(l => l.Id), [.. g.OrderBy(l => l.Gone).ThenBy(l => Array.IndexOf(Sources.All, Sources.Get(l.Source))).ThenByDescending(l => l.Id)]))
             .OrderBy(e => e.Start).ThenBy(e => Text.PrefOrder(e.Pref)).ThenBy(e => e.Id).ToList();
-        var known = events.Where(e => e.Genres is not []).ToLookup(Series);
+        var known = events.Where(e => e.Genres is not [] && Series(e).Name != "").ToLookup(Series);
         return ([.. events.Select(e => e.Genres is [] && known[Series(e)].FirstOrDefault() is { } other ? e with { Inherited = other.Genres } : e)], doubts);
     }
 
     /// <summary>県と、回数や年を除いた名前が同じなら、同じ催しの別の回</summary>
-    static (string?, string) Series(CarEvent e) => (e.Pref, Similarity.Normalize(e.Name));
+    static (string? Pref, string Name) Series(CarEvent e) => (e.Pref, Similarity.Normalize(e.Name));
 
     static (Verdict Verdict, double Score) Compare(Listing a, Listing b)
     {
