@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Primitives;
 
@@ -6,6 +7,13 @@ namespace Ennichi;
 /// <summary>一覧と購読の絞り込み。URL のクエリ (period・pref・genre) と同じ中身を持つ</summary>
 public sealed record Filter(string Period, string[] Prefs, string[] Genres)
 {
+    /// <summary>カレンダーで見る (view=calendar)。期間の代わりに月で絞る</summary>
+    public bool Calendar { get; init; }
+    /// <summary>カレンダーで見る月の 1 日 (month)。無ければ今月</summary>
+    public DateOnly? Month { get; init; }
+    /// <summary>カレンダーで選んだ日 (day)。月もこの日で決まる</summary>
+    public DateOnly? Day { get; init; }
+
     /// <summary>県の分からない催し</summary>
     public const string NoPref = "県不明";
 
@@ -16,13 +24,26 @@ public sealed record Filter(string Period, string[] Prefs, string[] Genres)
         var q = QueryHelpers.ParseQuery(query);
         string[] Values(string name, Func<string, bool> known) => [.. q.GetValueOrDefault(name).OfType<string>().Where(known).Distinct()];
         return new(Values("period", v => Periods.Any(p => p.Key == v)) is [var p, ..] ? p : "month",
-            Values("pref", v => v == NoPref || Text.Prefs.Contains(v)), Values("genre", v => v == Genre.None || Genre.All.Contains(v)));
+            Values("pref", v => v == NoPref || Text.Prefs.Contains(v)), Values("genre", v => v == Genre.None || Genre.All.Contains(v)))
+        {
+            Calendar = q.GetValueOrDefault("view") == "calendar",
+            Month = Date($"{q.GetValueOrDefault("month")}-01"),
+            Day = Date(q.GetValueOrDefault("day")),
+        };
     }
 
-    /// <summary>購読に使う、期間を除いたクエリ</summary>
+    static DateOnly? Date(string? s) => DateOnly.TryParseExact(s, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
+
+    /// <summary>購読に使う、期間と月を除いたクエリ</summary>
     public string Query => QueryHelpers.AddQueryString("", Prefs.Select(p => KeyValuePair.Create("pref", (StringValues)p)).Concat(Genres.Select(g => KeyValuePair.Create("genre", (StringValues)g)))).TrimStart('?');
 
-    public string Url => $"/?period={Period}{(Query == "" ? "" : $"&{Query}")}";
+    public string Url => $"/?{(Calendar ? $"view=calendar{When}" : $"period={Period}")}{(Query == "" ? "" : $"&{Query}")}";
+
+    string When => Day is { } d ? string.Create(CultureInfo.InvariantCulture, $"&day={d:yyyy-MM-dd}") : Month is { } m ? string.Create(CultureInfo.InvariantCulture, $"&month={m:yyyy-MM}") : "";
+
+    /// <summary>一覧とカレンダーの切り替え先。期間と月はどちらか片方にしか無いので、持ち越さない</summary>
+    public Filter ToList => Calendar ? new("month", Prefs, Genres) : this;
+    public Filter ToCalendar => new("month", Prefs, Genres) { Calendar = true };
 
     public Filter TogglePref(string pref) => this with { Prefs = Toggle(Prefs, pref) };
     public Filter ToggleGenre(string genre) => this with { Genres = Toggle(Genres, genre) };

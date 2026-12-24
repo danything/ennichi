@@ -53,8 +53,8 @@ public static class App
         return app;
     }
 
-    /// <summary>終わって 30 日までの掲載をまとめた催し。日付だけで絞るので、まとまり方は日が変わっても同じ</summary>
-    static (List<CarEvent> Events, List<Doubt> Doubts) Load(Store store, DateOnly today) => Merge.Run(store.Listings(today.AddDays(-30)), store.Decisions());
+    /// <summary>先月の初めより後に終わる掲載をまとめた催し (カレンダーで見られる範囲)。日付だけで絞るので、まとまり方は日が変わっても同じ</summary>
+    static (List<CarEvent> Events, List<Doubt> Doubts) Load(Store store, DateOnly today) => Merge.Run(store.Listings(Calendar.Oldest(today)), store.Decisions());
 
     static void MapPages(this WebApplication app)
     {
@@ -62,12 +62,14 @@ public static class App
         {
             var today = Collector.Today(time);
             var filter = Filter.From(req.QueryString.Value);
-            var upcoming = Load(store, today).Events.Where(e => e.End >= today).ToList();
-            return Home.Create(new(filter, today,
-                [.. upcoming.Where(e => filter.InPeriod(e, today) && filter.Matches(e))],
+            var all = Load(store, today).Events;
+            var calendar = filter.Calendar ? Calendar.Of(filter, today, all) : null;
+            var upcoming = all.Where(e => e.End >= today).ToList();
+            return Home.Create(new(calendar?.Filter ?? filter, today,
+                calendar is not null ? [] : [.. upcoming.Where(e => filter.InPeriod(e, today) && filter.Matches(e))],
                 // 選べる県。催しが無くなっても、選んでいるものは外せるように残す
-                [.. upcoming.Select(e => e.Pref ?? Filter.NoPref).Concat(filter.Prefs).Distinct().OrderBy(Text.PrefOrder)],
-                Ennichi.Sources.All.Select(s => (s.Name, State: store.State(s.Id).FirstRun(time.GetUtcNow()))).Where(s => s.State is not null).ToLookup(s => s.State!, s => s.Name)));
+                [.. (calendar is null ? upcoming : all).Select(e => e.Pref ?? Filter.NoPref).Concat(filter.Prefs).Distinct().OrderBy(Text.PrefOrder)],
+                Ennichi.Sources.All.Select(s => (s.Name, State: store.State(s.Id).FirstRun(time.GetUtcNow()))).Where(s => s.State is not null).ToLookup(s => s.State!, s => s.Name), calendar));
         });
         app.MapGet("/events/{id:long}", IResult (long id, Store store, TimeProvider time) =>
             Load(store, Collector.Today(time)).Events.Find(e => e.Id == id) is { } e ? Event.Create(e) : Results.NotFound());

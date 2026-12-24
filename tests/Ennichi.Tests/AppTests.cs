@@ -175,6 +175,44 @@ public sealed partial class AppTests
     }
 
     [TestMethod]
+    public async Task 月のカレンダーで見る()
+    {
+        await using var host = await StartAsync();
+        async Task<string> Get(string query) => await host.Http.GetStringAsync("/?view=calendar&" + query, Ct);
+        var jan = await Get("");
+        Assert.Contains("2027年1月", jan);
+        Assert.Contains("&lt;b&gt;あおぞら&lt;/b&gt;部品交換会", jan);
+        // 会場が分からない掲載は、まとめずに 2 件になる
+        Assert.Contains("aria-label=\"1/10(日) 2 件、中止か延期の印 1 件\"", jan);
+        Assert.Contains("<span class=\"count\">2 件<b>!</b></span>", jan);
+        Assert.Contains("中止かも", jan);
+        Assert.Contains("aria-current=\"date\"", jan);
+        Assert.DoesNotContain("静かな催し", jan);
+        Assert.DoesNotContain("来週末", jan);
+        Assert.DoesNotContain("id=\"day\"", jan);
+
+        var picked = await Get("day=2027-03-20");
+        Assert.Contains("id=\"day\"", picked);
+        Assert.Contains("静岡県 港の広場", picked);
+        Assert.DoesNotContain("aria-current=\"date\"", picked);
+
+        Assert.DoesNotContain("静かな催し", await Get("month=2027-03&pref=千葉県"));
+        Assert.Contains("当てはまるものはありません", await Get("month=2027-03&genre=法人"));
+    }
+
+    [TestMethod]
+    public async Task 先月の催しはカレンダーと催しのページで見られる()
+    {
+        await using var host = await StartAsync();
+        host.Store.Save(L("shouei", "先月の催し", "2026-12-01"));
+        var dec = await host.Http.GetStringAsync("/?view=calendar&month=2026-12", Ct);
+        Assert.Contains("先月の催し", dec);
+        Assert.Contains("<a class=\"chip\" aria-disabled=\"true\">前の月</a>", dec);
+        Assert.Contains("先月の催し", await host.Http.GetStringAsync("/events/4", Ct));
+        Assert.DoesNotContain("先月の催し", await host.Http.GetStringAsync("/?period=all", Ct));
+    }
+
+    [TestMethod]
     public async Task 確認待ちと未分類を片付ける()
     {
         await using var host = await StartAsync();
