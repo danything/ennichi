@@ -38,12 +38,15 @@ public sealed partial class Fetcher(HttpClient http, Source source, Func<TimeSpa
         return res.StatusCode == HttpStatusCode.OK ? await ReadAsync(res.Content) : throw new HttpRequestException($"{url} が {(int)res.StatusCode} を返しました", null, res.StatusCode);
     }
 
-    /// <summary>応答に文字コードが無ければ、ページの meta に従う (Shift_JIS のページがある)</summary>
+    /// <summary>応答に文字コードが無ければ、ページの meta に従う (Shift_JIS のページがある)。知らない名前なら UTF-8 とみなす</summary>
     async Task<string> ReadAsync(HttpContent content)
     {
         var bytes = await content.ReadAsByteArrayAsync(ct);
         var charset = content.Headers.ContentType?.CharSet?.Trim('"') ?? (Charset().Match(Encoding.Latin1.GetString(bytes, 0, Math.Min(bytes.Length, 1024))) is { Success: true } m ? m.Groups[1].Value : "utf-8");
-        return (CodePagesEncodingProvider.Instance.GetEncoding(charset) ?? Encoding.GetEncoding(charset)).GetString(bytes);
+        var encoding = CodePagesEncodingProvider.Instance.GetEncoding(charset) ?? Encoding.UTF8;
+        // BOM があれば、それに従って取り除く
+        using var reader = new StreamReader(new MemoryStream(bytes), encoding);
+        return await reader.ReadToEndAsync(ct);
     }
 
     [GeneratedRegex("""<meta[^>]*charset=["']?([\w-]+)""", RegexOptions.IgnoreCase)]
