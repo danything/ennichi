@@ -30,8 +30,24 @@ public sealed class MergeTests
         Assert.AreEqual("1+2 | ", Ids(Merge.Run([a, L(2, "dupcar", "あおぞら部品交換会 2027年1月", venue: "港の広場 第二駐車場")], [])));
         // 日付が違う・県が違う・名前が違う
         Assert.AreEqual("1 2 3 4 | ", Ids(Merge.Run([a, L(2, "dupcar", "あおぞら部品交換会", "2027-02-10"), L(3, "dupcar", "あおぞら部品交換会", pref: "静岡県"), L(4, "dupcar", "痛車の祭典")], [])));
-        // 会場が分からなければ人に聞く
-        Assert.AreEqual("1 2 | 1?2", Ids(Merge.Run([a, L(2, "dupcar", "あおぞら部品交換会と朝市", venue: null)], [])));
+        // 会場が分からなくても、長い名前を含めばまとめ、似ているだけなら人に聞く
+        Assert.AreEqual("1+2 | ", Ids(Merge.Run([a, L(2, "dupcar", "あおぞら部品交換会と朝市", venue: null)], [])));
+        Assert.AreEqual("1 2 | 1?2", Ids(Merge.Run([a, L(2, "dupcar", "あおぞら交換会", venue: null)], [])));
+        // 会場が同じなら、名前の一部が長く共通すればよい
+        Assert.AreEqual("1+2 | ", Ids(Merge.Run([L(1, "shouei", "CROSS FIVE 2027 CHIBA"), L(2, "dupcar", "クロスファイブ千葉")], [])));
+        Assert.AreEqual("1+2 | ", Ids(Merge.Run([L(1, "shouei", "港のうんめぇもんまつり"), L(2, "dupcar", "朝市 in うんめえもん祭り")], [])));
+        Assert.AreEqual("1 2 | 1?2", Ids(Merge.Run([L(1, "shouei", "旧車と軽トラの集いミーティング"), L(2, "dupcar", "痛車ナイトミーティング")], [])));
+    }
+
+    [TestMethod]
+    public void 県が書いてなくても決める()
+    {
+        var a = L(1, "carlife", "春のジャンボリー", pref: null, venue: "見本湖");
+        Assert.AreEqual("静岡県", Merge.Run([a, L(2, "dupcar", "見本湖ツーリング", "2027-02-10", "静岡県")], []).Events[0].Pref);
+        // 同じ地名が 2 つの県にあるか、どこにも無ければ決めない
+        Assert.IsNull(Merge.Run([a, L(2, "dupcar", "見本湖ツーリング", "2027-02-10", "静岡県"), L(3, "dupcar", "朝の会", "2027-02-11", venue: "見本湖")], []).Events[0].Pref);
+        // 片方に県があれば、名前が同じだけでまとめる
+        Assert.AreEqual("1+2 | ", Ids(Merge.Run([a with { Venue = null }, L(2, "dupcar", "春のジャンボリー")], [])));
     }
 
     [TestMethod]
@@ -40,7 +56,7 @@ public sealed class MergeTests
         var a = L(1, "shouei", "TOKYO AUTO SALON 2027") with { Address = "千葉県見本市1-2" };
         var b = L(2, "yoneoyaji", "東京オートサロン", venue: null) with { Address = "千葉県見本市" };
         Assert.AreEqual("1+2 | ", Ids(Merge.Run([a, b], [])));
-        Assert.AreEqual("1 2 | 1?2", Ids(Merge.Run([a, b with { Name = "東京オートサロン前夜祭", Address = "千葉県港市" }], [])));
+        Assert.AreEqual("1 2 | 1?2", Ids(Merge.Run([a, b with { Name = "東京オートサマー", Address = "千葉県港市" }], [])));
         Assert.AreEqual("1 2 | ", Ids(Merge.Run([a, b with { Name = "痛車の祭典" }], [])));
         // 市が違っても、名前がまったく同じならまとめる
         Assert.AreEqual("1+2 | ", Ids(Merge.Run([a, b with { Name = "Tokyo Auto Salon", Address = null }], [])));
@@ -70,8 +86,9 @@ public sealed class MergeTests
         var a = L(1, "shouei", "日曜ガレージセール");
         var b = L(2, "shouei", "日曜ガレージセールと朝の集い");
         Assert.AreEqual("1 2 | ", Ids(Merge.Run([a, b], [])));
-        // 両方に似たものは、片方とまとめて、もう片方は人に聞く
-        Assert.AreEqual("1+3 2 | 2?3", Ids(Merge.Run([a, b, L(3, "dupcar", "日曜ガレージセール")], [])));
+        // 両方に似たものは、名前がまったく同じほうとまとめる
+        Assert.AreEqual("1+3 2 | ", Ids(Merge.Run([a, b, L(3, "dupcar", "日曜ガレージセール")], [])));
+        Assert.AreEqual("1 2+3 | ", Ids(Merge.Run([a, b, L(3, "dupcar", "日曜ガレージセールと朝の集い")], [])));
         // 名前が変わって載り直したものは、消えたほうとまとめる
         Assert.AreEqual("1+2 | ", Ids(Merge.Run([a with { Gone = true }, b], [])));
     }
