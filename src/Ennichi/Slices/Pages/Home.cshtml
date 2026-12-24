@@ -17,32 +17,33 @@
 {
     <p class="small muted"><span class="tag warning">@w.Key</span> @string.Join('・', w) をまだ集め終えていません。出ている催しは一部だけです。</p>
 }
+<div class="browse">
 <nav class="filters" aria-label="絞り込み">
     @if (!f.Calendar)
     {
-        <div class="chips">
+        <div class="chips" role="group" aria-label="期間">
             @foreach (var (key, label) in Filter.Periods)
             {
                 <a class="chip pick-line" href="@((f with { Period = key }).Url)" aria-current="@(f.Period == key ? "true" : null)">@label</a>
             }
         </div>
     }
-    <div class="chips">
+    <div class="chips many" role="group" aria-label="ジャンル">
+        <a class="chip pick-line" href="@((f with { Genres = [] }).Url)" aria-current="@(f.Genres is [] ? "true" : null)">全ジャンル</a>
         @foreach (var g in Genre.All.Append(Genre.None))
         {
             <a class="chip pick-line" href="@f.ToggleGenre(g).Url" aria-current="@(f.Genres.Contains(g) ? "true" : null)">@g</a>
         }
     </div>
-    <details open="@(f.Prefs is not [])">
-        <summary>県@(f.Prefs is [] ? "" : $": {string.Join('・', f.Prefs)}")</summary>
-        <div class="chips">
-            @foreach (var p in Model.Prefs)
-            {
-                <a class="chip pick-line" href="@f.TogglePref(p).Url" aria-current="@(f.Prefs.Contains(p) ? "true" : null)">@p</a>
-            }
-        </div>
-    </details>
+    <div class="chips many prefs" role="group" aria-label="県">
+        <a class="chip pick-line" href="@((f with { Prefs = [] }).Url)" aria-current="@(f.Prefs is [] ? "true" : null)">全国</a>
+        @foreach (var p in Model.Prefs)
+        {
+            <a class="chip pick-line" href="@f.TogglePref(p).Url" aria-current="@(f.Prefs.Contains(p) ? "true" : null)">@Format.Pref(p)</a>
+        }
+    </div>
 </nav>
+<div class="results">
 <div class="head">
     <p class="small muted num">@(Model.Calendar?.Count ?? Model.Events.Count) 件</p>
     <form method="post" action="/feeds">
@@ -70,3 +71,5 @@
         </ul>
     </section>
 }
+</div>
+</div>

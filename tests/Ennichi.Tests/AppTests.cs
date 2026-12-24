@@ -172,6 +172,13 @@ public sealed partial class AppTests
         Assert.DoesNotContain("静かな催し", await Get("period=all&genre=スワップミート"));
         Assert.DoesNotContain("あおぞら", await Get("period=all&genre=未分類"));
         Assert.Contains("当てはまるものはありません", await Get("period=all&genre=法人"));
+
+        // 選べるものは畳まずに全部並び、「全国」「全ジャンル」でまとめて外せる
+        var picked = WebUtility.HtmlDecode(await Get("period=all&pref=静岡県&genre=未分類"));
+        Assert.DoesNotContain("<details", picked);
+        foreach (var name in Genre.All.Concat(["千葉", "静岡", "今週末"])) Assert.Contains($">{name}</a>", picked);
+        Assert.Contains($"href=\"/?period=all&genre={Uri.EscapeDataString("未分類")}\">全国</a>", picked);
+        Assert.Contains($"href=\"/?period=all&pref={Uri.EscapeDataString("静岡県")}\">全ジャンル</a>", picked);
     }
 
     [TestMethod]

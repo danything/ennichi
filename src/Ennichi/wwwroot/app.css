@@ -482,9 +482,100 @@ button.secondary:hover {
   outline-offset: 2px;
 }
 
-/* チップの字の始まりを、ほかの行とそろえる */
-.filters {
-  margin-inline: calc(-1 * var(--dp-space-3));
+/* ---- 絞り込みと結果。選べるものは開け閉めせず、いつも全部並べる ---- */
+
+.browse,
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dp-space-4);
+  min-width: 0;
+}
+
+.filters .chip {
+  flex: none;
+  white-space: nowrap;
+}
+
+.filters .chip:focus-visible {
+  outline-offset: -2px;
+}
+
+/* 狭い画面は 1 組 1 行で、横に流す。続きがあるのが分かるように、右の端を薄くする */
+@media (max-width: 999.98px) {
+  .filters {
+    margin-inline: calc(-1 * var(--dp-gutter));
+  }
+
+  .filters .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-inline: calc(var(--dp-gutter) - var(--dp-space-3)) var(--dp-space-6);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  }
+
+  /* 選んでいるものは、流さなくても見えるように前へ */
+  .many [aria-current] {
+    order: -1;
+  }
+
+  .many .chip:first-child {
+    order: -2;
+  }
+}
+
+@media (max-width: 999.98px) and (pointer: coarse) {
+  .filters .chips {
+    scrollbar-width: none;
+  }
+}
+
+/* 広い画面は左の列に置き、一覧を流しても残す */
+@media (min-width: 1000px) {
+  body:has(.filters) .page {
+    max-width: 64rem;
+  }
+
+  .browse {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    align-items: start;
+    gap: var(--dp-space-6);
+  }
+
+  .filters {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--dp-space-3);
+    max-height: 100dvh;
+    margin-inline-start: calc(-1 * var(--dp-space-2));
+    padding-block: var(--dp-space-2);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .filters .chips {
+    gap: 0;
+  }
+
+  .filters .chip {
+    --pick-inset: var(--dp-space-2);
+    min-height: 1.75rem;
+    padding-inline: var(--dp-space-2);
+  }
+
+  .filters .pick-line::after {
+    bottom: 0;
+  }
+
+  .prefs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    justify-items: start;
+  }
 }
 
 summary {
@@ -507,7 +598,7 @@ summary::after {
 
 /* 名前が入るように、ページごと広げる */
 body:has(.calendar) .page {
-  max-width: 75rem;
+  max-width: 90rem;
 }
 
 /* 端のチップの字を、ほかの行の端とそろえる */
