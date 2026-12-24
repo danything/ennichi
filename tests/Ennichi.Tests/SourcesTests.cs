@@ -128,6 +128,60 @@ public sealed class SourcesTests
             string.Join(',', Showono.Articles(string.Concat(new[] { "2027-1", "2027-1", "2027-2", "2026-12" }.Select(m => $"""<a href="https://showono.com/carevent{m}/">x</a>""")), Today)));
     }
 
+    [TestMethod]
+    public async Task カーイベントナビの一覧を読む()
+    {
+        static string Card(string slug, string date, string title, string place = "千葉県・見本市") => $"""
+            <article class="cen-event-card-new"><a class="cen-event-card-link" href="https://careventnavi.jp/{slug}/"><div><img alt="x"></div>
+            <span class="cen-card-label cen-card-label--date">{date}</span><span class="cen-card-label cen-card-label--pref">千葉県</span>
+            <h2 class="cen-event-card-title">{title}</h2><div class="cen-event-card-location">📍 {place}</div></a></article>
+            """;
+        var saved = new List<Listing>();
+        var got = new List<string>();
+        await CarEventNavi.CollectAsync(new(url =>
+        {
+            got.Add(url["https://careventnavi.jp/event-list/".Length..]);
+            return Task.FromResult(url.EndsWith("=2", StringComparison.Ordinal) ? Card("asa-20280104", "1月4日", "来年の朝の会｜1月4日 港") + "<a href='x?cen_batch=1#y'>"
+                : Card("futsuka-20270116", "1月16日〜1月17日", "二日市 2027｜1月16・17日 港の広場で部品交換会")
+                    + Card("dezome-20270110", "1月10日", "見本市消防出初式｜消防車の展示") + Card("long-2026", "2026/10/1〜2027/3/31（期間中99日間開催）", "長い展示｜3月まで")
+                    + Card("stop-20270110", "1月10日", "朝の集い【中止】｜1月10日", "千葉県") + """<a rel="next" href="https://careventnavi.jp/event-list/?cen_batch=2#cen-sort">次へ</a>""");
+        }, new Dictionary<string, Listing>(), Today, saved.Add));
+        Assert.AreEqual(",?cen_batch=2", string.Join(',', got));
+        Assert.AreEqual("futsuka-20270116,stop-20270110,asa-20280104", string.Join(',', saved.Select(l => l.Key)));
+        Assert.AreEqual(("二日市 2027", D("2027-01-16"), D("2027-01-17"), "千葉県", "千葉県見本市", "https://careventnavi.jp/futsuka-20270116/"),
+            (saved[0].Name, saved[0].Start, saved[0].End, saved[0].Pref, saved[0].Address, saved[0].Url));
+        Assert.AreSequenceEqual(new[] { Genre.Swap }, saved[0].Genres);
+        Assert.AreEqual(("朝の集い", Status.Cancelled, null), (saved[1].Name, saved[1].Status, saved[1].Address));
+        Assert.AreEqual(D("2028-01-04"), saved[2].Start);
+    }
+
+    static string CarLifePage(string label = "", string date = """<span class="dn">2027.1.16</span><span class="dw sat">SAT</span><span class="dsep">–</span><span class="dn">1.17</span><span class="daynote">雨天中止</span>""") => $"""
+        <div class="labels"><a class="catlabel" href="/">ショーイベント</a><a class="preflabel" href="/">千葉県</a>{label}</div><h1>二日市 &amp; 朝市</h1>
+        <section class="datetime d-dates"><p>{date}</p></section>
+        <table class="info">
+        <tr><th>時間</th><td class="tm">09:00〜15:00</td></tr><tr><th>会場</th><td>港の広場 <a class="maplink" href="/">地図で見る</a></td></tr>
+        <tr><th>住所</th><td>〒000-0000 千葉県見本市1-2 <a class="maplink" href="/">地図で見る</a></td></tr></table>
+        <div class="lead"><p>部品交換会もあります。</p></div>
+        <p><span class="ok">公式サイト</span><a href="https://example.com/?a=1&amp;b=2">x</a></p>
+        <table class="fees"><tr><th>入場</th><td>500円</td></tr><tr><th>駐車場</th><td>無料</td></tr><tr><th>受付</th><td>7時から</td></tr></table>
+        """;
+
+    [TestMethod]
+    public void カーレンダーを読む()
+    {
+        static string Card(int id, string date) => $"""<a class="card v2" id="event-{id}" data-event-id="{id}" href="/events/{id}"><img><div class="b"><div class="c2-date">{date}</div></div></a>""";
+        Assert.AreEqual("7 2027-01-05,8 2028-01-01", string.Join(',', CarLife.ReadList(
+            Card(6, """<span class="dn">2026.12.27</span>""") + Card(7, """<span class="dn">1.5</span><span class="dw">TUE</span>""") + Card(8, """<span class="dn">2028.1.1</span><span class="dsep">–</span><span class="dn">1.3</span>"""), Today)
+            .Select(r => $"{r.Key} {r.Start:yyyy-MM-dd}")));
+
+        var e = CarLife.ReadEvent(CarLifePage(), "9")!;
+        Assert.AreEqual(("二日市 & 朝市", D("2027-01-16"), D("2027-01-17"), Status.Scheduled, "https://event.carlife.dev/events/9"), (e.Name, e.Start, e.End, e.Status, e.Url));
+        Assert.AreEqual(("千葉県", "港の広場", "千葉県見本市1-2", "09:00〜15:00", "入場 500円、駐車場 無料", "https://example.com/?a=1&b=2"), (e.Pref, e.Venue, e.Address, e.Hours, e.Fee, e.Link));
+        Assert.AreSequenceEqual(new[] { Genre.Swap }, e.Genres);
+        Assert.AreEqual(Status.Cancelled, CarLife.ReadEvent(CarLifePage("""<span class="st">中止</span>"""), "9")!.Status);
+        Assert.IsNull(CarLife.ReadEvent("<h1>日付の無いページ</h1>", "9"));
+    }
+
     static string DupCarPage(string status = "EventScheduled", string note = "", string dates = "\"startDate\":\"2027-01-16\",\"endDate\":\"2027-01-17\"") => $$"""
         <!-- <script type="application/ld+json">{"@type":"Event","name":"古い","startDate":"2020-01-01"}</script> -->
         <script type="application/ld+json">{"@type":"WebSite","name":"x"}</script>
