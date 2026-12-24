@@ -1,0 +1,11 @@
+# このリポジトリの Argo CD の設定。danything/gitops の ApplicationSet (bootstrap/argocd-repos.yaml) が
+# org の中からこのファイルを探し、ここのキーで Application を作る
+name: ennichi
+namespace: ennichi
+
+sourcePath: deploy
+recurse: false
+
+autoSync: true
+prune: true
+selfHeal: true
