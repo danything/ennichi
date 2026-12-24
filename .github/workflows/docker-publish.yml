@@ -1,12 +1,13 @@
 name: Build and Push Docker Image
 
 # main に入ったらイメージ (Dockerfile) を組み、ghcr.io/danything/ennichi に置く。
-# タグは latest とコミットの sha。配置では digest で固定する
+# タグは latest とコミットの sha。deploy/ennichi.yaml の digest を書き換えて main に入れ、Argo CD が本番に出す
 on:
   push:
     branches: [main]
     # イメージの中身に関わらない変更では組まない。分からないものは組む側に倒す
     paths-ignore:
+      - "deploy/**"
       - "docs/**"
       - "tests/**"
       - "*.md"
@@ -31,6 +32,8 @@ jobs:
     # 手で回すのは main だけ (レビューしていないコードのイメージを置かない)
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
     permissions:
       contents: read
       packages: write
@@ -68,3 +71,25 @@ jobs:
         with:
           subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           subject-digest: ${{ steps.push.outputs.digest }}
+
+  # GITHUB_TOKEN の push はワークフローを起動しないので、ここから組み直しにはならない
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+      - env:
+          DIGEST: ${{ needs.build-and-push.outputs.digest }}
+        run: |
+          sed -i -E "s#(image: ghcr.io/danything/ennichi:latest@)sha256:[0-9a-f]{64}#\1$DIGEST#" deploy/ennichi.yaml
+          grep -qF "@$DIGEST" deploy/ennichi.yaml
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -qam "chore: イメージを ${GITHUB_SHA::7} に上げる"
+          # 先に main が進んでいたら積み直す
+          git push origin HEAD:main || { git pull -q --rebase origin main && git push origin HEAD:main; }
