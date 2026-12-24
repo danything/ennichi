@@ -20,6 +20,23 @@
 | [カーイベントナビ](https://careventnavi.jp/) | SNS の告知から作った記事 | 禁止の記載なし ([このサイトについて](https://careventnavi.jp/about/)) | `/wp-admin/` だけ禁止 | 記事から専用 |
 | [カーレンダー](https://event.carlife.dev/calendar) | 全国。Instagram と X の告知から集めたもの | 利用規約が見当たらない | 無い | 専用 |
 
+| [showono.com](https://showono.com/carevent2027-1/) | アメ車・カスタム系。月ごとのまとめ記事 | 利用規約が見当たらない | `/wp-admin/` だけ禁止 | 月 1 記事を専用で読む。新しい記事は RSS で知る |
+
+### 見張るページ
+
+主催者の公式ページ。SHOUEI に載らない催しがある。
+
+| 催し | ページ | 次回 | 規約と robots.txt |
+| --- | --- | --- | --- |
+| なにわ旧車部品交換会 (大阪・舞洲) | [日本スワップミート協会](https://swapmeet.ne.jp/info/placedetail.html?placeId=P012) | 2027-03-28 | [規約](https://swapmeet.ne.jp/policy/)に取得の禁止なし。robots.txt は無い |
+| オールドタイムラン スワップミート (栃木・渡良瀬) | [公式](https://oldtimerun.info/swapmeet_overview/) | 2027-03-21 | 利用規約が見当たらない。`/wp-admin/` だけ禁止 |
+| バイパラスワップミート (静岡・函南) | [バイカーズパラダイス南箱根](https://www.bipa.jp/) | 2027-03-20 | 規約は**未確認** (読んでから入れる)。robots.txt は無い |
+| アサクラメント、New Year Show (福岡・久留米) | [主催者のブログ](https://ameblo.jp/ftwshow/) | 2027-01-17、03-14 | [Ameba の規約](https://helps.ameba.jp/rules/post_104.html)に取得の禁止は見当たらない。robots.txt は一般の bot に引数付きの URL だけ禁止。RSS は robots.txt が 403 なので使わない |
+| 四国部品交換会 (徳島) | [告知を載せる店のブログ](https://ameblo.jp/johnbullr024/) | 2027-04-18 | 同上 |
+| キャンピングカーショー (全国) | [JRVA](https://jrva-event.com/) | 2027-02-05 ほか | [規約](https://jrva-event.com/terms/)は、法律で認められる範囲を超える複製を禁じる。`/wp/wp-admin/` だけ禁止 |
+
+法人向けと大規模な催し (オートモーティブワールド、IAAE、オートサービスショーなど) は年に 1 回なので、自動で取らず手で入れる。
+
 ## 条件つき
 
 | 情報源 | 規約 | 扱い |
@@ -37,8 +54,18 @@
 | --- | --- | --- | --- |
 | [みんカラ](https://minkara.carview.co.jp/) (LINEヤフー) | [利用規約](https://minkara.carview.co.jp/terms/minkara.aspx) 第8条: 事前の許可なく、自動化した手段でデータを取得・アクセス・複製すること | イベントカレンダー、主催者のブログの告知 | [案 1](inquiries.md)、2026-12-24 に送信、返事待ち |
 | [J-messe](https://www.jetro.go.jp/j-messe/) (ジェトロ) | [利用規約](https://www.jetro.go.jp/legal/): 事前の許可なくコンテンツを複製・頒布・変更・表示すること | 自動車・部品・整備の見本市の日程 | [案 2](inquiries.md)、2026-12-24 に送信、返事待ち |
+| [カーイベントマップ](https://carevents.jp/) | [このサイトについて](https://carevents.jp/about.html): 掲載情報をプログラムで機械的にまとめて取得すること | 全国の催し。1 月以降で 433 件 | まだ |
+| [ひたちなかガレージセール](https://hitachinakagarese.livedoor.blog/) | [ライブドアの規約](https://www.livedoor.com/rules/) 1.4.1: 自動化された手段での取得 | 主催者の公式。茨城でほぼ毎月あり、ほかのサイトに載らない | まだ |
 
 返事が来るまでは取らない。みんカラにしか告知が無い主催者 (武蔵野ガレージセールなど) は、SHOUEI の掲載で足りるかを見る。
+
+## 調べて使わないもの
+
+- **自治体のオープンデータ** (12 本と BODIK の API): スワップミート・部品交換会・旧車の、これからの催しは 0 件。
+- **CARJAM、二輪四輪オフマップ:** 上のサイトの寄せ集めで、日付の間違いがある。
+- **会場の予定表** (サーキット、展示場): レースが中心で、欲しい催しがほとんど無い。
+- **ジモティー、Google ニュースの RSS、浜名湖 2&4 スワップミートのブログ:** 規約か robots.txt が自動の取得を禁じる。
+- **Peatix、Eventbrite、Meetup、Ticketmaster、PredictHQ:** 使える検索の API が無いか、有料か、日本が対象外か、保存を禁じる。
 
 ## 公開するとき
 
