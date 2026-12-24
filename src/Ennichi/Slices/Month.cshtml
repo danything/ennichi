@@ -44,14 +44,14 @@
                             @foreach (var e in day.Shown)
                             {
                                 <li>
-                                    <a href="/events/@e.Id" title="@e.Name">
+                                    <button command="show-modal" commandfor="e@(e.Id)" title="@e.Name">
                                         @await RenderPartialAsync(Mark.Create(e))
                                         @if (e.End > e.Start)
                                         {
                                             <span class="muted">@(day.Date == e.Start ? $"{Format.Day(e.End)}まで" : $"{day.Date.DayNumber - e.Start.DayNumber + 1} 日目")</span>
                                         }
                                         <span class="name">@e.Name</span>
-                                    </a>
+                                    </button>
                                 </li>
                             }
                             @if (day.Rest > 0)
