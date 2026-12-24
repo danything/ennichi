@@ -125,13 +125,13 @@ X も Instagram も画面の自動取得は規約で禁止なので、公式の 
 | [Tavily](https://www.tavily.com/terms) | 禁止が見当たらない | 月 1,000 回まで無料 |
 | [Mojeek](https://www.mojeek.com/services/search/web-search-api/) | 上のプランなら可 | 3 ポンド |
 | [Brave](https://api-dashboard.search.brave.com/terms-of-service) | 一時的なものを除き禁止 | 5 ドル |
-| [Exa](https://exa.ai/terms) | 書面の許可が要る | 確かめていない |
+| [Exa](https://exa.ai/terms) | 書面の許可が要る | 4 ドルから |
 
 Google と Bing の API は新しく使えない。検索結果の画面は robots.txt が自動の取得を禁じているので取らない。
 
 - 週 1 回、木曜の一覧の前に、「スワップミート」「部品交換会」と月や県を組み合わせた 20 語ほどを探す。月 0.5 ドルほど。
 - 返ってきた題名と抜粋だけを LLM で読み、催しらしいものを確認待ちに入れる。リンク先は自動で開かない。
-- 規約で取れないサイト ([sources.md](sources.md)) と、X・Instagram は、検索の対象から外す。
+- 規約で取れないサイト ([sources.md](sources.md)) と、X・Instagram は、API の `search_domain_filter` で検索の対象から外す。
 - 何度も出てくるサイトは、規約を確かめて掲載サイトに足す。
 - 日本語の催しがどれだけ見つかるかは、**作る前に Tavily と並べて試して確かめる。**
 
