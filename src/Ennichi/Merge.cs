@@ -146,15 +146,17 @@ public static class Merge
 /// <summary>名前の似かた</summary>
 public static partial class Similarity
 {
-    /// <summary>年・月・回数・記号と、大文字と小文字の違いを除き、書き方の分かれる名前をそろえる</summary>
+    /// <summary>年・月・回数・記号と、大文字と小文字の違いを除き、英語でも書かれる名前を日本語にそろえる。掲載の Key にも使うので、変えると載り直しになる</summary>
     public static string Normalize(string s) => Noise().Replace(Text.Narrow(s).ToLowerInvariant(), "")
-        .Replace("tokyoautosalon", "東京オートサロン", StringComparison.Ordinal).Replace("crossfive", "クロスファイブ", StringComparison.Ordinal)
-        .Replace('ぇ', 'え').Replace("まつり", "祭り", StringComparison.Ordinal);
+        .Replace("tokyoautosalon", "東京オートサロン", StringComparison.Ordinal).Replace("crossfive", "クロスファイブ", StringComparison.Ordinal);
+
+    /// <summary>比べるときだけ、かなの書き方もそろえる</summary>
+    static string Fold(string s) => Normalize(s).Replace('ぇ', 'え').Replace("まつり", "祭り", StringComparison.Ordinal);
 
     /// <summary>0 (違う) から 1 (同じ) まで。片方がもう片方を含めば 0.99、ほかは 2 文字ずつの重なりで比べる</summary>
     public static double Of(string a, string b)
     {
-        (a, b) = (Normalize(a), Normalize(b));
+        (a, b) = (Fold(a), Fold(b));
         if (a == "" || b == "") return 0;
         if (a == b) return 1;
         var (shorter, longer) = a.Length < b.Length ? (a, b) : (b, a);
@@ -166,7 +168,7 @@ public static partial class Similarity
     /// <summary>続けて同じ文字の、いちばん長い数</summary>
     public static int Common(string a, string b)
     {
-        (a, b) = (Normalize(a), Normalize(b));
+        (a, b) = (Fold(a), Fold(b));
         var best = 0;
         for (var i = 0; i < a.Length; i++)
             while (i + best < a.Length && b.Contains(a.Substring(i, best + 1), StringComparison.Ordinal)) best++;

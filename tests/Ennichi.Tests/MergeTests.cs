@@ -35,6 +35,8 @@ public sealed class MergeTests
         Assert.AreEqual("1 2 | 1?2", Ids(Merge.Run([a, L(2, "dupcar", "あおぞら交換会", venue: null)], [])));
         // 会場が同じなら、名前の一部が長く共通すればよい
         Assert.AreEqual("1+2 | ", Ids(Merge.Run([L(1, "shouei", "CROSS FIVE 2027 CHIBA"), L(2, "dupcar", "クロスファイブ千葉")], [])));
+        Assert.AreEqual("1+2 | ", Ids(Merge.Run([L(1, "shouei", "港のうんめぇもんまつり"), L(2, "dupcar", "朝市 in うんめえもん祭り")], [])));
+        Assert.AreEqual("1 2 | 1?2", Ids(Merge.Run([L(1, "shouei", "旧車と軽トラの集いミーティング"), L(2, "dupcar", "痛車ナイトミーティング")], [])));
     }
 
     [TestMethod]
