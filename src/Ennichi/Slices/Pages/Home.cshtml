@@ -1,0 +1,61 @@
+@inherits RazorSlice<HomeModel>
+@implements IUsesLayout<Layout, LayoutModel>
+@functions {
+    public LayoutModel LayoutModel => new("催し", "/");
+}
+@{
+    var f = Model.Filter;
+}
+<h1>催し</h1>
+<nav class="filters" aria-label="絞り込み">
+    <div class="chips">
+        @foreach (var (key, label) in Filter.Periods)
+        {
+            <a class="chip pick-line" href="@((f with { Period = key }).Url)" aria-current="@(f.Period == key ? "true" : null)">@label</a>
+        }
+    </div>
+    <div class="chips">
+        @foreach (var g in Genre.All.Append(Genre.None))
+        {
+            <a class="chip pick-line" href="@f.ToggleGenre(g).Url" aria-current="@(f.Genres.Contains(g) ? "true" : null)">@g</a>
+        }
+    </div>
+    <details open="@(f.Prefs is not [])">
+        <summary>県@(f.Prefs is [] ? "" : $": {string.Join('・', f.Prefs)}")</summary>
+        <div class="chips">
+            @foreach (var p in Model.Prefs)
+            {
+                <a class="chip pick-line" href="@f.TogglePref(p).Url" aria-current="@(f.Prefs.Contains(p) ? "true" : null)">@p</a>
+            }
+        </div>
+    </details>
+</nav>
+<div class="head">
+    <p class="small muted num">@Model.Events.Count 件</p>
+    <form method="post" action="/feeds">
+        <input type="hidden" name="query" value="@f.Query" />
+        <button>この条件で購読 URL を作る</button>
+    </form>
+</div>
+@if (Model.Events.Count == 0)
+{
+    <p class="empty-state bold">当てはまるものはありません</p>
+}
+@foreach (var day in Model.Events.GroupBy(e => e.Start < Model.Today ? Model.Today : e.Start).OrderBy(g => g.Key))
+{
+    <section class="section">
+        <h2 class="num">@Format.Day(day.Key, Model.Today)</h2>
+        <ul class="item-list">
+            @foreach (var e in day)
+            {
+                <li>
+                    <a class="item" href="/events/@e.Id">
+                        <span>@await RenderPartialAsync(Mark.Create(e)) @e.Name</span>
+                        <span class="small muted">@Format.Place(e.Pref, e.Venue)@(e.End > e.Start ? $"・{Format.Day(e.End)}まで" : "")</span>
+                        <span class="small muted">@(e.Genres is [] ? Genre.None : string.Join('・', e.Genres))@(e.Gone ? "・掲載サイトから消えています" : "")</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+}

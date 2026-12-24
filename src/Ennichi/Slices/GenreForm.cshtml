@@ -1,0 +1,14 @@
+@inherits RazorSlice<GenreFormModel>
+<form class="genres" method="post" action="/events/@Model.Event.Id/genres">
+    <div class="chips">
+        @foreach (var g in Genre.All)
+        {
+            <label class="chip pick-line"><input type="checkbox" name="genre" value="@g" checked="@Model.Event.Genres.Contains(g)" />@g</label>
+        }
+    </div>
+    @if (Model.Review)
+    {
+        <input type="hidden" name="back" value="review" />
+    }
+    <button class="secondary">保存</button>
+</form>

@@ -1,0 +1,37 @@
+@inherits RazorSlice<FeedsModel>
+@implements IUsesLayout<Layout, LayoutModel>
+@functions {
+    public LayoutModel LayoutModel => new("購読", "/feeds");
+}
+<h1>購読</h1>
+<p class="muted">URL を Outlook などの「Web から購読」に貼ると、催しがカレンダーに出ます。URL を知っている人は、ログインしなくても中身を読めます。</p>
+@if (Model.Feeds.Count == 0)
+{
+    <p class="empty-state"><span class="bold">購読 URL はまだありません</span><span class="small muted">催しの一覧を絞り込んで、「この条件で購読 URL を作る」を押します。</span></p>
+}
+<ul class="item-list">
+    @foreach (var f in Model.Feeds)
+    {
+        var filter = Filter.From(f.Query);
+        <li class="item">
+            <a href="@((filter with { Period = "all" }).Url)">@filter.Label</a>
+            <label class="field"><span>購読 URL</span><input readonly value="@($"{Model.Origin}/ical/{f.Token}.ics")" /></label>
+            <div class="actions">
+                <details>
+                    <summary>URL の作り直し</summary>
+                    <form method="post" action="/feeds/@f.Id/renew">
+                        <p class="small">今の URL は使えなくなります。カレンダーには新しい URL を登録し直します。</p>
+                        <button class="secondary danger">作り直しを確定</button>
+                    </form>
+                </details>
+                <details>
+                    <summary>削除</summary>
+                    <form method="post" action="/feeds/@f.Id/delete">
+                        <p class="small">この URL を購読しているカレンダーは、更新されなくなります。</p>
+                        <button class="secondary danger">削除を確定</button>
+                    </form>
+                </details>
+            </div>
+        </li>
+    }
+</ul>

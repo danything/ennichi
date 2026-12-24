@@ -1,0 +1,52 @@
+@inherits RazorSlice<ReviewModel>
+@implements IUsesLayout<Layout, LayoutModel>
+@functions {
+    public LayoutModel LayoutModel => new("確認待ち", "/review");
+}
+<h1>確認待ち</h1>
+@if (Model.Doubts.Count + Model.Unclassified.Count == 0)
+{
+    <p class="empty-state bold">確認するものはありません</p>
+}
+@if (Model.Doubts.Count > 0)
+{
+    <section class="section">
+        <h2>同じ催しか</h2>
+        <ul class="item-list">
+            @foreach (var d in Model.Doubts)
+            {
+                <li class="item">
+                    @foreach (var l in new[] { d.A, d.B })
+                    {
+                        <div class="pair">
+                            <a href="@l.Url" rel="noreferrer">@l.Name</a>
+                            <span class="small muted">@Format.Range(l)・@Format.Place(l.Pref, l.Venue ?? l.Address)・@Ennichi.Sources.Get(l.Source).Name</span>
+                        </div>
+                    }
+                    <form class="actions" method="post" action="/decisions">
+                        <input type="hidden" name="a" value="@d.A.Id" />
+                        <input type="hidden" name="b" value="@d.B.Id" />
+                        <button class="secondary" name="same" value="yes">同じ催し</button>
+                        <button class="secondary" name="same" value="no">別の催し</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    </section>
+}
+@if (Model.Unclassified.Count > 0)
+{
+    <section class="section">
+        <h2>未分類</h2>
+        <ul class="item-list">
+            @foreach (var e in Model.Unclassified)
+            {
+                <li class="item">
+                    <a href="/events/@e.Id">@e.Name</a>
+                    <span class="small muted">@Format.Range(e.Listings[0])・@Format.Place(e.Pref, e.Venue)</span>
+                    @await RenderPartialAsync(GenreForm.Create(new(e, true)))
+                </li>
+            }
+        </ul>
+    </section>
+}
