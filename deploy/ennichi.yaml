@@ -60,7 +60,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: ennichi
-          image: ghcr.io/danything/ennichi:latest@sha256:75ed2c138474ca4a714fac229f4a24d419e4accb8dd0afde04de360af784d2ef
+          image: ghcr.io/danything/ennichi:latest@sha256:2d704848592bb882d2c320611501ac647fc4d5c65cda8747b797c84700182634
           ports:
             - name: http
               containerPort: 8080
