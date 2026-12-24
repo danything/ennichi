@@ -99,6 +99,8 @@ html {
   font-size: 16px;
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
+  /* モーダルを開いてスクロールバーが消えても、横にずれないように */
+  scrollbar-gutter: stable;
 }
 
 /* 日本語は文節で折り返す */
@@ -264,7 +266,7 @@ main.page {
   }
 
   /* 件は面を一段変える */
-  a.item:hover {
+  button.item:hover {
     background: var(--dp-item-hover);
   }
 }
@@ -323,8 +325,21 @@ main.page {
   text-decoration: none;
 }
 
-/* 押せる件。焦点の線は内側に */
-a.item:focus-visible {
+/* 押せる件。主のボタンの形は付けない。焦点の線は内側に */
+button.item,
+.calendar li button {
+  align-items: stretch;
+  width: 100%;
+  font-weight: 400;
+  text-align: start;
+}
+
+button.item:active,
+.calendar li button:active {
+  scale: none;
+}
+
+button.item:focus-visible {
   outline-offset: -2px;
 }
 
@@ -336,6 +351,66 @@ a.item:focus-visible {
   gap: var(--dp-space-2);
   padding: var(--dp-space-6) var(--dp-space-4);
   text-align: center;
+}
+
+/* ---- 催しの詳細のモーダル。開け閉めはブラウザの command 属性に任せる ---- */
+
+dialog {
+  width: min(40rem, 100% - 2 * var(--dp-gutter));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--dp-space-6));
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--dp-item-radius);
+  background: var(--dp-pop);
+  box-shadow: var(--dp-shadow-pop);
+  color: inherit;
+  transition: opacity var(--dp-duration);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+  }
+}
+
+/* 開いている間は後ろを流さない */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dp-space-4);
+  padding: 0 var(--dp-space-4) var(--dp-space-4);
+}
+
+/* 長い詳細を流しても、名前と「閉じる」は残す */
+.modal-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--dp-space-2);
+  margin-inline: calc(-1 * var(--dp-space-4));
+  padding: var(--dp-space-3) var(--dp-space-1) var(--dp-space-2) var(--dp-space-4);
+  background: var(--dp-pop);
+}
+
+.modal-head h2 {
+  align-self: center;
+}
+
+.modal-head button {
+  flex: none;
 }
 
 /* ---- ボタン ---- */
@@ -701,10 +776,13 @@ body:has(.calendar) .page {
   list-style: none;
 }
 
-.calendar li a {
+.calendar li :is(a, button) {
   display: block;
+  min-height: 0;
   padding: 0.125rem var(--dp-space-1);
   border-radius: var(--dp-space-1);
+  background: none;
+  box-shadow: none;
   color: inherit;
   font-size: var(--dp-text-xs);
   line-height: 1.4;
@@ -725,12 +803,12 @@ body:has(.calendar) .page {
   overflow-wrap: anywhere;
 }
 
-.calendar a:focus-visible {
+.calendar :is(a, button):focus-visible {
   outline-offset: -2px;
 }
 
 @media (hover: hover) {
-  .calendar a:hover {
+  .calendar :is(a, button):hover {
     background: var(--dp-item-hover);
   }
 }

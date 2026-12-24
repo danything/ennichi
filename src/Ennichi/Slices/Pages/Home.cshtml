@@ -71,5 +71,9 @@
         </ul>
     </section>
 }
+@foreach (var e in Model.Pressable)
+{
+    @await RenderPartialAsync(Modal.Create(e))
+}
 </div>
 </div>

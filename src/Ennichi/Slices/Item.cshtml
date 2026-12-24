@@ -1,8 +1,8 @@
 @inherits RazorSlice<CarEvent>
 <li>
-    <a class="item" href="/events/@Model.Id">
+    <button class="item" command="show-modal" commandfor="e@(Model.Id)">
         <span>@await RenderPartialAsync(Mark.Create(Model)) @Model.Name</span>
         <span class="small muted">@Format.Place(Model.Pref, Model.Where)@(Model.End > Model.Start ? $"・{Format.Day(Model.End)}まで" : "")</span>
         <span class="small muted">@(Model.Genres is [] ? Genre.None : string.Join('・', Model.Genres))@(Model.Gone ? "・掲載サイトから消えています" : "")</span>
-    </a>
+    </button>
 </li>

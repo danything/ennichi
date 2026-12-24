@@ -6,7 +6,11 @@ public sealed record LayoutModel(string Title, string? Path);
 /// <param name="Events">一覧に出す催し</param>
 /// <param name="Waiting">まだ一度も取れていない掲載サイトの名前。状態 (<see cref="SourceState.FirstRun"/>) ごと</param>
 /// <param name="Calendar">カレンダーを見ているときだけ。一覧なら null</param>
-public sealed record HomeModel(Filter Filter, DateOnly Today, IReadOnlyList<CarEvent> Events, IReadOnlyList<string> Prefs, ILookup<string, string> Waiting, Calendar? Calendar);
+public sealed record HomeModel(Filter Filter, DateOnly Today, IReadOnlyList<CarEvent> Events, IReadOnlyList<string> Prefs, ILookup<string, string> Waiting, Calendar? Calendar)
+{
+    /// <summary>画面に出ていて、押すと詳細がモーダルで開く催し</summary>
+    public IEnumerable<CarEvent> Pressable => Calendar is null ? Events : Calendar.Days.SelectMany(d => d.Shown).Concat(Calendar.Picked?.Events ?? []).DistinctBy(e => e.Id);
+}
 
 public sealed record SourcesModel(IReadOnlyList<(Source Source, SourceState State)> Sources, DateTimeOffset Now);
 

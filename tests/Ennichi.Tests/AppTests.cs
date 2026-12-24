@@ -173,6 +173,19 @@ public sealed partial class AppTests
         Assert.DoesNotContain("あおぞら", await Get("period=all&genre=未分類"));
         Assert.Contains("当てはまるものはありません", await Get("period=all&genre=法人"));
 
+        // 押すと開く詳細は、催しごとに 1 つだけ画面に入っている
+        foreach (var page in new[] { home, await Get("view=calendar&day=2027-01-10") })
+        {
+            Assert.Contains("command=\"show-modal\" commandfor=\"e1\"", page);
+            Assert.HasCount(2, page.Split("<dialog id=\"e1\""));
+            Assert.Contains("<a href=\"/events/1\">", page);
+        }
+
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/");
+        req.Headers.Add("Accept-Encoding", "br");
+        using var res = await host.Http.SendAsync(req, Ct);
+        Assert.Contains("br", res.Content.Headers.ContentEncoding);
+
         // 選べるものは畳まずに全部並び、「全国」「全ジャンル」でまとめて外せる
         var picked = WebUtility.HtmlDecode(await Get("period=all&pref=静岡県&genre=未分類"));
         Assert.DoesNotContain("<details", picked);
