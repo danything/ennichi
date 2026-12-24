@@ -181,6 +181,11 @@ public sealed partial class AppTests
             Assert.Contains("<a href=\"/events/1\">", page);
         }
 
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/");
+        req.Headers.Add("Accept-Encoding", "br");
+        using var res = await host.Http.SendAsync(req, Ct);
+        Assert.Contains("br", res.Content.Headers.ContentEncoding);
+
         // 選べるものは畳まずに全部並び、「全国」「全ジャンル」でまとめて外せる
         var picked = WebUtility.HtmlDecode(await Get("period=all&pref=静岡県&genre=未分類"));
         Assert.DoesNotContain("<details", picked);

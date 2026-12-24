@@ -23,7 +23,7 @@ public static class App
             .AddSingleton(sp => new Store(config.DbPath, sp.GetRequiredService<TimeProvider>()))
             // 既定では日本語が &#x..; になる
             .AddSingleton(HtmlEncoder.Create(UnicodeRanges.All))
-            // 一覧は全部の催しの詳細を持つので大きい
+            // 一覧は全部の催しの詳細を持つので大きい。購読 URL の載る画面は要求の中身を写さないので、圧縮しても長さから漏れない (BREACH)
             .AddResponseCompression(o => o.EnableForHttps = true)
             .AddLogin(config);
         builder.Services.AddDataProtection().SetApplicationName("ennichi")
