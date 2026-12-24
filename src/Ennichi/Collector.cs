@@ -48,7 +48,8 @@ public sealed class Collector(Store store, HttpClient http, TimeProvider time, I
             }));
             if (seen.Count == 0) throw new InvalidOperationException("催しを 1 件も読めませんでした");
             var unread = seen.Count(k => !saved.Contains(k) && !known.ContainsKey(k));
-            // 急に減ったときは読み取りが壊れたかもしれないので、消えた印を付けない
+            // 急に減ったときは読み取りが壊れたかもしれないので、消えた印を付けない。
+            // いつもの件数は減ったほうへも少しずつ寄せ、本当に減ったのなら何日かで元の扱いに戻す
             var few = seen.Count < state.Usual / 2;
             if (!few) store.MarkGone(source.Id, seen, today);
             state = state with
