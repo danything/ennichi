@@ -47,6 +47,27 @@ public sealed class TextTests
         Assert.AreEqual(expected, string.Join(',', Text.Reserve(text, D(start)).Select(d => $"{d:yyyy-MM-dd}")));
 
     [TestMethod]
+    [DataRow("2027年1月15日(金)～17日(日)", "2027-01-15", "2027-01-17")]
+    [DataRow("2027年1月3日(日)～ 10時", "2027-01-03", "2027-01-03")]
+    [DataRow("2026/12/24〜2027/1/14（期間中3日間開催）", "2026-12-24", "2027-01-14")]
+    [DataRow("2026.12.31–2027.1.1", "2026-12-31", "2027-01-01")]
+    [DataRow("12月30日〜1月6日", "2026-12-30", "2027-01-06")]
+    [DataRow("１月　５日", "2027-01-05", "2027-01-05")]
+    [DataRow("1月4日", "2028-01-04", "2028-01-04")]
+    [DataRow("2月30日", null, null)]
+    [DataRow("５月　　日～　日", null, null)]
+    public void 期間を読む(string text, string? start, string? end) =>
+        Assert.AreEqual(start is null ? null : (D(start), D(end!)), Text.Range(text, D(text.StartsWith("12月", StringComparison.Ordinal) ? "2026-12-31" : "2027-01-05")));
+
+    [TestMethod]
+    [DataRow("群馬県みどり市東町", "群馬県", "みどり市")]
+    [DataRow("横浜市西区", "神奈川県", "横浜市")]
+    [DataRow("千葉市美浜区", "千葉県", "千葉市")]
+    [DataRow("見本市1-2", null, "見本市")]
+    [DataRow("どこか", null, null)]
+    public void 住所から県と市を読む(string address, string? pref, string? city) => Assert.AreEqual((pref, city), (Text.Pref(address), Text.City(address)));
+
+    [TestMethod]
     public void HTMLを字にする() =>
         Assert.AreEqual("朝6時<から\n11時 & 昼", Text.Plain("<b>朝6時<から<br />11時 <!-- 古い\n注意書き --> &amp;\n昼</b><script>x</script>"));
 

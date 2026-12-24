@@ -7,6 +7,10 @@
     var f = Model.Filter;
 }
 <h1>催し</h1>
+@foreach (var w in Model.Waiting)
+{
+    <p class="small muted"><span class="tag warning">@w.Key</span> @string.Join('・', w) をまだ集め終えていません。出ている催しは一部だけです。</p>
+}
 <nav class="filters" aria-label="絞り込み">
     <div class="chips">
         @foreach (var (key, label) in Filter.Periods)

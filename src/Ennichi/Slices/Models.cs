@@ -3,11 +3,12 @@ namespace Ennichi.Slices;
 /// <param name="Path">ナビのいまいる場所。ログインの外の画面は null でナビを出さない</param>
 public sealed record LayoutModel(string Title, string? Path);
 
-public sealed record HomeModel(Filter Filter, DateOnly Today, IReadOnlyList<CarEvent> Events, IReadOnlyList<string> Prefs);
+/// <param name="Waiting">まだ一度も取れていない掲載サイトの名前。状態 (<see cref="SourceState.FirstRun"/>) ごと</param>
+public sealed record HomeModel(Filter Filter, DateOnly Today, IReadOnlyList<CarEvent> Events, IReadOnlyList<string> Prefs, ILookup<string, string> Waiting);
 
 public sealed record GenreFormModel(CarEvent Event, bool Review);
 
-public sealed record SourcesModel(IReadOnlyList<(Source Source, SourceState State)> Sources);
+public sealed record SourcesModel(IReadOnlyList<(Source Source, SourceState State)> Sources, DateTimeOffset Now);
 
 public sealed record ReviewModel(IReadOnlyList<Doubt> Doubts, IReadOnlyList<CarEvent> Unclassified);
 

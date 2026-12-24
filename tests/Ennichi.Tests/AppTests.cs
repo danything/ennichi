@@ -222,6 +222,21 @@ public sealed partial class AppTests
     }
 
     [TestMethod]
+    public async Task まだ取れていない情報源があれば一覧に出す()
+    {
+        await using var host = await StartAsync();
+        var now = new Clock().GetUtcNow();
+        foreach (var s in Sources.All) host.Store.SetState(s.Id, new() { TriedAt = now, OkAt = now });
+        Assert.DoesNotContain("集め終えていません", await host.Http.GetStringAsync("/", Ct));
+        host.Store.SetState("shouei", new() { TriedAt = now });
+        host.Store.SetState("dupcar", new() { TriedAt = now.AddHours(-3) });
+        var home = await host.Http.GetStringAsync("/", Ct);
+        Assert.Contains("取得中</span> SHOUEI", home);
+        Assert.Contains("途中で停止</span> ドレスアップ", home);
+        Assert.Contains("取得中", await host.Http.GetStringAsync("/sources", Ct));
+    }
+
+    [TestMethod]
     public async Task 情報源の結果を見て止まったものを再開する()
     {
         await using var host = await StartAsync();

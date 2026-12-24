@@ -18,8 +18,8 @@ public sealed class Collector(Store store, HttpClient http, TimeProvider time, I
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(5), time);
         do
         {
-            foreach (var source in Sources.All)
-                if (IsDue(store.State(source.Id))) await RunAsync(source, stoppingToken);
+            // 間隔を空けるのは同じサイトの中だけなので、サイトどうしは並べて取る
+            await Task.WhenAll(Sources.All.Where(s => IsDue(store.State(s.Id))).Select(s => RunAsync(s, stoppingToken)));
         } while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 

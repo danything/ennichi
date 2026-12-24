@@ -123,6 +123,40 @@ public sealed class CollectorTests
     }
 
     [TestMethod]
+    public async Task 新しい情報源だけを起動後すぐ取る()
+    {
+        using var w = new World();
+        foreach (var s in Sources.All.Where(s => s != Mart)) w.Store.SetState(s.Id, new() { TriedAt = w.Time.Now, OkAt = w.Time.Now });
+        w.Pages[ExchangeMart.Page] = (HttpStatusCode.OK, Days(10));
+        // 次の 17 時より前
+        w.Time.Now += TimeSpan.FromHours(3);
+        Assert.AreEqual("取得中", w.Store.State(Mart.Id).FirstRun(w.Time.Now));
+        await w.Collector.StartAsync(TestContext.CancellationToken);
+        for (var i = 0; i < 100 && w.Store.State(Mart.Id).OkAt is null; i++) await Task.Delay(20, TestContext.CancellationToken);
+        await w.Collector.StopAsync(TestContext.CancellationToken);
+        Assert.AreEqual("https://exchangemart.xsrv.jp/robots.txt " + ExchangeMart.Page, string.Join(' ', w.Requests));
+        Assert.IsNull(w.Store.State(Mart.Id).FirstRun(w.Time.Now));
+    }
+
+    [TestMethod]
+    public async Task metaの文字コードで読む()
+    {
+        using var http = Fetcher.CreateClient(new ShiftJis());
+        Assert.Contains("旧車", await new Fetcher(http, Mart, (_, _) => Task.CompletedTask, TestContext.CancellationToken).GetAsync(ExchangeMart.Page));
+    }
+
+    sealed class ShiftJis : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            // 「旧車」の Shift_JIS
+            var content = new ByteArrayContent([.. "<META content=\"text/html; charset=Shift_JIS\">"u8, 0x8B, 0x8C, 0x8E, 0xD4]);
+            content.Headers.ContentType = new("text/html");
+            return Task.FromResult(new HttpResponseMessage(request.RequestUri!.AbsolutePath == "/robots.txt" ? HttpStatusCode.NotFound : HttpStatusCode.OK) { Content = content });
+        }
+    }
+
+    [TestMethod]
     public async Task 情報源の外とrobotsの禁止には行かず転送も追わない()
     {
         using var w = new World();
