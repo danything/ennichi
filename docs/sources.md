@@ -19,7 +19,6 @@
 | [よねおやじ旧車催事暦](https://www.midoriga-oka.com/yog/ivc2612.htm) | 旧車 (月ごと、Shift_JIS) | 利用規約が見当たらない ([使い方](https://www.midoriga-oka.com/yog/torisetu.htm)) | 無い | 専用 |
 | [カーイベントナビ](https://careventnavi.jp/) | SNS の告知から作った記事 | 禁止の記載なし ([このサイトについて](https://careventnavi.jp/about/)) | `/wp-admin/` だけ禁止 | 記事から専用 |
 | [カーレンダー](https://event.carlife.dev/calendar) | 全国。Instagram と X の告知から集めたもの | 利用規約が見当たらない | 無い | 専用 |
-
 | [showono.com](https://showono.com/carevent2027-1/) | アメ車・カスタム系。月ごとのまとめ記事 | 利用規約が見当たらない | `/wp-admin/` だけ禁止 | 月 1 記事を専用で読む。新しい記事は RSS で知る |
 
 ### 見張るページ
@@ -30,7 +29,7 @@
 | --- | --- | --- | --- |
 | なにわ旧車部品交換会 (大阪・舞洲) | [日本スワップミート協会](https://swapmeet.ne.jp/info/placedetail.html?placeId=P012) | 2027-03-28 | [規約](https://swapmeet.ne.jp/policy/)に取得の禁止なし。robots.txt は無い |
 | オールドタイムラン スワップミート (栃木・渡良瀬) | [公式](https://oldtimerun.info/swapmeet_overview/) | 2027-03-21 | 利用規約が見当たらない。`/wp-admin/` だけ禁止 |
-| バイパラスワップミート (静岡・函南) | [バイカーズパラダイス南箱根](https://www.bipa.jp/) | 2027-03-20 | 規約は**未確認** (読んでから入れる)。robots.txt は無い |
+| バイパラスワップミート (静岡・函南) | [バイカーズパラダイス南箱根](https://www.bipa.jp/) | 2027-03-20 | [規約](https://www.bipa.jp/site-policy/)は、法律で認められる範囲を超える複製を禁じる。robots.txt は無い |
 | アサクラメント、New Year Show (福岡・久留米) | [主催者のブログ](https://ameblo.jp/ftwshow/) | 2027-01-17、03-14 | [Ameba の規約](https://helps.ameba.jp/rules/post_104.html)に取得の禁止は見当たらない。robots.txt は一般の bot に引数付きの URL だけ禁止。RSS は robots.txt が 403 なので使わない |
 | 四国部品交換会 (徳島) | [告知を載せる店のブログ](https://ameblo.jp/johnbullr024/) | 2027-04-18 | 同上 |
 | キャンピングカーショー (全国) | [JRVA](https://jrva-event.com/) | 2027-02-05 ほか | [規約](https://jrva-event.com/terms/)は、法律で認められる範囲を超える複製を禁じる。`/wp/wp-admin/` だけ禁止 |
