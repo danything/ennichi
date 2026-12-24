@@ -25,6 +25,8 @@ public static class Sources
         new("shouei", "SHOUEI NET SHOP", "https://www.shoueinetshop.com/", false, OnePage(Shouei.Page, Shouei.Read)),
         new("yoneoyaji", "よねおやじ旧車催事暦", "https://www.midoriga-oka.com/yog/", false, YoneOyaji.CollectAsync),
         new("showono", "showono.com", "https://showono.com/", false, Showono.CollectAsync),
+        new("carlife", "カーレンダー", "https://event.carlife.dev/", false, CarLife.CollectAsync),
+        new("careventnavi", "カーイベントナビ", "https://careventnavi.jp/", false, CarEventNavi.CollectAsync),
     ];
 
     public static Source Get(string id) => All.First(s => s.Id == id);
@@ -35,15 +37,33 @@ public static class Sources
         listings.ForEach(c.Save);
         return listings.Select(l => l.Key).ToHashSet();
     };
+
+    /// <summary>これだけ先の催しは、詳細を毎日取り直す</summary>
+    const int RefreshDays = 14;
+
+    /// <summary>一覧で見つけた催しの詳細を読む。遠くて日付の変わっていないものは飛ばす</summary>
+    /// <param name="rows">Key と始まりの日</param>
+    internal static async Task DetailsAsync(Collecting c, IReadOnlyDictionary<string, DateOnly> rows, Func<string, string> url, Func<string, string, Listing?> read)
+    {
+        foreach (var (key, start) in rows)
+        {
+            if (c.Known.TryGetValue(key, out var known) && !known.Gone && known.Start == start && start.DayNumber - c.Today.DayNumber > RefreshDays) continue;
+            try
+            {
+                if (read(await c.Get(url(key)), key) is { } listing) c.Save(listing);
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.Gone)
+            {
+                // 一覧に残っていて詳細が無いもの。ほかの催しは続けて読む
+            }
+        }
+    }
 }
 
 /// <summary>ドレスアップカーイベント.com。一覧から詳細のページをたどり、JSON-LD と表を読む</summary>
 public static partial class DupCar
 {
     const string List = "https://dupcar-event.com/event/";
-
-    /// <summary>これだけ先の催しは、詳細を毎日取り直す</summary>
-    const int RefreshDays = 14;
 
     public static async Task<IReadOnlySet<string>> CollectAsync(Collecting c)
     {
@@ -55,18 +75,7 @@ public static partial class DupCar
                 if (end >= c.Today) rows.TryAdd(key, start);
             if (!html.Contains($"/event/page/{page + 1}/", StringComparison.Ordinal)) break;
         }
-        foreach (var (key, start) in rows)
-        {
-            if (c.Known.TryGetValue(key, out var known) && !known.Gone && known.Start == start && start.DayNumber - c.Today.DayNumber > RefreshDays) continue;
-            try
-            {
-                if (ReadEvent(await c.Get($"{List}{key}/"), key) is { } listing) c.Save(listing);
-            }
-            catch (HttpRequestException ex) when (ex.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.Gone)
-            {
-                // 一覧に残っていて詳細が無いもの。ほかの催しは続けて読む
-            }
-        }
+        await Sources.DetailsAsync(c, rows, key => $"{List}{key}/", ReadEvent);
         return rows.Keys.ToHashSet();
     }
 
