@@ -16,7 +16,6 @@ public sealed record CarEvent(long Id, IReadOnlyList<Listing> Listings)
     public string? Pref => First(l => l.Pref);
     public string? Venue => First(l => l.Venue);
     public string? Address => First(l => l.Address);
-    public (double Lat, double Lng)? Geo => Listings.FirstOrDefault(l => l is { Lat: not null, Lng: not null }) is { } l ? (l.Lat!.Value, l.Lng!.Value) : null;
     public string? Hours => First(l => l.Hours);
     public string? Fee => First(l => l.Fee);
     public DateTimeOffset ChangedAt => Listings.Max(l => l.ChangedAt);

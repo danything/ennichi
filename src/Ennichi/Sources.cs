@@ -83,7 +83,7 @@ public static partial class DupCar
         string? Cell(Regex rule) => rule.Match(html) is { Success: true } m ? Text.Plain(m.Groups[1].Value) : null;
         var hours = Cell(HoursCell());
         var note = Cell(NoteCell());
-        var status = (Status)Math.Max((int)e.Status, Math.Max((int)Text.ReadStatus($"{e.Name}\n{hours}"), (int)Text.ReadStatus(note, decidedOnly: true)));
+        var status = (Status)Math.Max((int)e.Status, Math.Max((int)Text.ReadStatus($"{e.Name}\n{hours}"), (int)Text.ReadStatus(note, [e.Start, e.End])));
         return e with
         {
             Source = "dupcar",
@@ -216,7 +216,7 @@ public static partial class Shouei
                 Fee = Text.Fee(Field("e_cost")),
                 Url = Page,
                 Link = Link().Match(item) is { Success: true } link ? System.Net.WebUtility.HtmlDecode(link.Groups[1].Value) : null,
-                Status = (Status)Math.Max((int)Text.ReadStatus($"{title}\n{hours}"), (int)Text.ReadStatus(description, decidedOnly: true)),
+                Status = (Status)Math.Max((int)Text.ReadStatus($"{title}\n{hours}"), (int)Text.ReadStatus(description, [start, end])),
                 Genres = Genre.Of($"{title}\n{tags}", description),
             };
         }
