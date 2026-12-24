@@ -107,6 +107,17 @@ public sealed class SourcesTests
     }
 
     [TestMethod]
+    [DataRow(7, 6)]
+    [DataRow(1, 0)]
+    public async Task よねおやじ旧車催事暦は去年の表が残っている月を飛ばす(int day, int expected)
+    {
+        var rows = string.Concat(Enumerable.Range(1, 6).Select(i => $"<tr><td>2月{day}日</td><td></td><td>朝の会{(char)('A' + i)}</td><td></td><td></td></tr>"));
+        var seen = await YoneOyaji.CollectAsync(new(url => url.EndsWith("2703.htm", StringComparison.Ordinal) ? throw new HttpRequestException(null, null, System.Net.HttpStatusCode.NotFound)
+            : Task.FromResult(url.EndsWith("2702.htm", StringComparison.Ordinal) ? rows : ""), new Dictionary<string, Listing>(), Today, _ => { }));
+        Assert.HasCount(expected, seen);
+    }
+
+    [TestMethod]
     public void showonoの記事を読む()
     {
         var read = Showono.Read("""
