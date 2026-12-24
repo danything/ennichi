@@ -29,7 +29,7 @@
 | [ウォーカープラス](https://www.walkerplus.com/) | [利用規約](https://www.walkerplus.com/info/rules.html)は私的利用だけを認め、[掲載ポリシー](https://www.walkerplus.com/info/editorialpolicy.html)は無断利用を禁じる | 一般のフリマが中心なので**使わない** |
 | X | [利用規約](https://x.com/en/tos)は、書面の許可の無いスクレイピングを禁じる | 画面は取らない。**公式の API** と oEmbed を使う |
 | Instagram | 許可の無い自動取得は規約で禁止 (Meta の規約のページは自動で開けず、**本文は未確認**) | 画面は取らない。**公式の API** を使う |
-| Brave の検索 API | [規約](https://api-dashboard.search.brave.com/terms-of-service)は、一時的なものを除き結果の保存を禁じる | その場で見せるだけにする |
+| Perplexity の検索 API | [規約](https://www.perplexity.ai/hub/legal/perplexity-api-terms-of-service)で、出力は使う側のもの。見せるのは自分のアプリの中だけ | 題名と抜粋を読む。規約で取れないサイトは対象から外す |
 
 ## 規約で取れない
 
