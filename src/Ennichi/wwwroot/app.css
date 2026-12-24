@@ -483,8 +483,7 @@ button.secondary:hover {
 }
 
 /* チップの字の始まりを、ほかの行とそろえる */
-.filters,
-.genres {
+.filters {
   margin-inline: calc(-1 * var(--dp-space-3));
 }
 

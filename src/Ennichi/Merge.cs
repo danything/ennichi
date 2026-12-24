@@ -21,7 +21,10 @@ public sealed record CarEvent(long Id, IReadOnlyList<Listing> Listings)
     public string? Hours => First(l => l.Hours);
     public string? Fee => First(l => l.Fee);
     public DateTimeOffset ChangedAt => Listings.Max(l => l.ChangedAt);
-    public string[] Genres => First(l => l.Manual) ?? [.. Genre.All.Where(g => Listings.Any(l => l.Genres.Contains(g)))];
+    public string[] Genres => Own is [] ? Inherited : Own;
+    string[] Own { get; } = [.. Genre.All.Where(g => Listings.Any(l => l.Genres.Contains(g)))];
+    /// <summary>掲載から決まらないときに使う、別の回のジャンル</summary>
+    public string[] Inherited { get; init; } = [];
     public bool Gone => Listings.All(l => l.Gone);
 
     /// <summary>中止・延期の印。公式の掲載に出たものだけを言い切る。どこにも出ていなければ null</summary>
@@ -84,8 +87,12 @@ public static class Merge
         var events = group.Values.Distinct()
             .Select(g => new CarEvent(g.Min(l => l.Id), [.. g.OrderBy(l => l.Gone).ThenBy(l => Array.IndexOf(Sources.All, Sources.Get(l.Source))).ThenByDescending(l => l.Id)]))
             .OrderBy(e => e.Start).ThenBy(e => Text.PrefOrder(e.Pref)).ThenBy(e => e.Id).ToList();
-        return (events, doubts);
+        var known = events.Where(e => e.Genres is not [] && Series(e).Name != "").ToLookup(Series);
+        return ([.. events.Select(e => e.Genres is [] && known[Series(e)].FirstOrDefault() is { } other ? e with { Inherited = other.Genres } : e)], doubts);
     }
+
+    /// <summary>県と、回数や年を除いた名前が同じなら、同じ催しの別の回</summary>
+    static (string? Pref, string Name) Series(CarEvent e) => (e.Pref, Similarity.Normalize(e.Name));
 
     static (Verdict Verdict, double Score) Compare(Listing a, Listing b)
     {

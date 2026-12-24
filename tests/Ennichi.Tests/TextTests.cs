@@ -95,11 +95,26 @@ public sealed class TextTests
     [DataRow("サーキット走行会", "走行会")]
     [DataRow("ギャラリーとスタンプラリー", "")]
     [DataRow("年末カウントダウン", "")]
+    [DataRow("あおぞら新春オフ2027 in 港", "ミーティング")]
+    [DataRow("KICK OFF 走行会", "走行会")]
+    [DataRow("シーズンオフの30%OFF", "")]
+    [DataRow("新型車の特別展示｜港店で試乗", "試乗・体験・販売")]
+    [DataRow("あおぞら中古車フェア", "試乗・体験・販売")]
+    [DataRow("春のキャンピングカーフェア", "展示・ショー")]
+    [DataRow("ラリーカー展示", "展示・ショー")]
+    [DataRow("フェアレディZの集い", "ミーティング")]
+    [DataRow("昭和レトロカー", "展示・ショー")]
+    [DataRow("旧車ミーティング", "ミーティング")]
+    [DataRow("あおぞら\nショーイベント", "展示・ショー")]
+    [DataRow("朝のオフ会\nショーイベント", "ミーティング")]
     public void ジャンルを決める(string title, string expected) => Assert.AreEqual(expected, string.Join(',', Genre.Of(title)));
 
     [TestMethod]
-    public void 説明文からはスワップミートとフリマだけを読む() =>
+    public void 説明文からはスワップミートとフリマと言い切りだけを読む()
+    {
         Assert.AreEqual("フリマ,展示・ショー", string.Join(',', Genre.Of("春のカーショー", "フリーマーケットもあります。ツーリングの途中にどうぞ")));
+        Assert.AreEqual("ミーティング", string.Join(',', Genre.Of("あおぞらサンデー", "毎月開くカーミーティングです")));
+    }
 
     public static DateOnly D(string s) => DateOnly.ParseExact(s, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 }

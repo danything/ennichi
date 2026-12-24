@@ -14,8 +14,6 @@ public sealed record Listing
     [JsonIgnore] public string Key { get; init; } = "";
     /// <summary>掲載サイトから消えた</summary>
     [JsonIgnore] public bool Gone { get; init; }
-    /// <summary>手で付けたジャンル。無ければ null</summary>
-    [JsonIgnore] public string[]? Manual { get; init; }
     /// <summary>中身が最後に変わった時刻</summary>
     [JsonIgnore] public DateTimeOffset ChangedAt { get; init; }
 
@@ -40,6 +38,8 @@ public sealed record Listing
     public Status Status { get; init; }
     /// <summary>規則で決めたジャンル</summary>
     public string[] Genres { get; init; } = [];
+    /// <summary>ジャンルを決めたときの <see cref="Genre.Version"/></summary>
+    public int GenreVersion { get; init; }
 }
 
 /// <summary>情報源ごとの取得の結果</summary>

@@ -17,6 +17,8 @@
         <dt>予備日</dt>
         <dd class="num">@string.Join('・', Model.Reserve.Select(d => Format.Day(d)))</dd>
     }
+    <dt>ジャンル</dt>
+    <dd>@(Model.Genres is [] ? Genre.None : string.Join('・', Model.Genres))</dd>
     <dt>会場</dt>
     <dd>@Format.Place(Model.Pref, Model.Venue)<br />@Model.Address</dd>
     @if (Model.Hours is not null)
@@ -55,9 +57,4 @@
             </li>
         }
     </ul>
-</section>
-<section class="section">
-    <h2>ジャンル</h2>
-    <p class="small muted">全部外して保存すると、規則で決めたジャンルに戻ります。</p>
-    @await RenderPartialAsync(GenreForm.Create(new(Model, false)))
 </section>
