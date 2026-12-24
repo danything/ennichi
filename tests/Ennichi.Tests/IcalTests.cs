@@ -18,6 +18,8 @@ public sealed class IcalTests
             Reserve = [D("2027-01-23")],
             Status = Status.Cancelled,
             Pref = "千葉県",
+            Address = "千葉県港町1",
+            Venue = "港の広場",
             Url = "https://example.com/a,b",
             ChangedAt = new(2027, 1, 5, 12, 0, 0, TimeSpan.FromHours(9)),
         }])], "https://ennichi.example");
@@ -28,7 +30,7 @@ public sealed class IcalTests
         foreach (var line in new[]
         {
             "UID:7@ennichi", "DTSTAMP:20270105T030000Z", "DTSTART;VALUE=DATE:20270116", "DTEND;VALUE=DATE:20270118",
-            "SUMMARY:【中止】二日市\\, 春\\; " + new string('長', 40), "LOCATION:千葉県",
+            "SUMMARY:【中止】二日市\\, 春\\; " + new string('長', 40), "LOCATION:千葉県港町1 港の広場",
             "DESCRIPTION:予備日: 1/23(土)\\nhttps://example.com/a\\,b\\n出かける前に公式を見てください", "URL:https://ennichi.example/events/7",
         }) Assert.Contains(line, joined);
     }
