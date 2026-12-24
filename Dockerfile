@@ -8,7 +8,7 @@ RUN dotnet restore src/Ennichi -r linux-x64
 COPY src/ src/
 RUN dotnet publish src/Ennichi --no-restore -r linux-x64 -p:CopyOutputSymbolsToPublishDirectory=false -o /out/app \
  && mkdir /out/data
-# 実行ファイルに入るパッケージのライセンス。文を同梱しないものは、下で上流のタグから取る (Microsoft のものは .NET と同じ MIT)
+# 実行ファイルに入るパッケージのライセンス。文を同梱しないものは、下で上流のタグから取る。パッケージのバージョンを上げたら、タグも合わせる (Microsoft のものは .NET と同じ MIT)
 RUN cd /root/.nuget/packages && for d in */*/; do \
       p="/out/app/licenses/${d%%/*}" && mkdir -p "$p" && cp "$d"*.nuspec "$p/" \
       && find "$d" -maxdepth 1 -type f \( -iname 'license*' -o -iname '*notice*' \) -exec cp -t "$p/" {} + || exit 1; \
