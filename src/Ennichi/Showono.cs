@@ -27,6 +27,8 @@ public static partial class Showono
     public static IEnumerable<Listing> Read(string html, string url)
     {
         var category = "";
+        // 説明文と、それが最初に出た催し
+        var intros = new Dictionary<string, string>();
         foreach (Match m in Block().Matches(Text.WithoutComments(html)))
         {
             var heading = Text.Plain(m.Groups[2].Value);
@@ -40,6 +42,9 @@ public static partial class Showono
             var hours = Day().Replace(Text.Plain(Field("開催日時") ?? ""), "");
             var (venue, address) = Text.Place(Text.Plain(Field("開催場所") ?? "").Split('\n')[0]);
             var text = Text.Plain(lines);
+            // 前の催しの説明文が、書き換えられずに残っていることがある。ジャンルには使わない
+            var intro = text.Split("開催日時")[0];
+            var copied = intro.Trim() != "" && !intros.TryAdd(intro, name) && intros[intro] != name;
             yield return new Listing
             {
                 Source = "showono",
@@ -56,7 +61,7 @@ public static partial class Showono
                 Url = url,
                 Link = Link().Match(Field("オフィシャル") ?? "") is { Success: true } link ? WebUtility.HtmlDecode(link.Groups[1].Value) : null,
                 Status = (Status)Math.Max((int)Text.ReadStatus($"{heading}\n{hours}"), (int)Text.ReadStatus(text, (start, end))),
-                Genres = Genre.Of($"{name}\n{category}", text),
+                Genres = Genre.Of($"{name}\n{category}", copied ? text[intro.Length..] : text),
             };
         }
     }
