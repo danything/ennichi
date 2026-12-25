@@ -41,6 +41,7 @@ spec:
         - matchName: showono.com
         - matchName: event.carlife.dev
         - matchName: careventnavi.jp
+        - matchName: www.mooneyes.co.jp
       toPorts:
         - ports:
             - port: "443"

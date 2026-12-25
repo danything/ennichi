@@ -27,6 +27,8 @@ public static class Sources
         new("showono", "showono.com", "https://showono.com/", false, Showono.CollectAsync),
         new("carlife", "カーレンダー", "https://event.carlife.dev/", false, CarLife.CollectAsync),
         new("careventnavi", "カーイベントナビ", "https://careventnavi.jp/", false, CarEventNavi.CollectAsync),
+        // 出店するだけの催しも載っているので、公式とは扱わない
+        new("mooneyes", "MOONEYES", "https://www.mooneyes.co.jp/", false, OnePage(Mooneyes.Page, Mooneyes.Read)),
     ];
 
     public static Source Get(string id) => All.First(s => s.Id == id);
