@@ -13,6 +13,10 @@ spec:
     - name: doany
       namespace: kube-system
       sectionName: https
+    # 外から直接つなぐ入口(danything/gitops の deploy/external-dns/README.md)
+    - name: doany-direct
+      namespace: kube-system
+      sectionName: https
   hostnames: ["ec.doany.io"]
   rules:
     - backendRefs:
