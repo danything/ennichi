@@ -20,6 +20,7 @@
 | [カーイベントナビ](https://careventnavi.jp/) | SNS の告知から作った記事 | 禁止の記載なし ([このサイトについて](https://careventnavi.jp/about/)) | `/wp-admin/` だけ禁止 | 一覧 (20 ページほど) から専用。記事は 600 本ほどあるので開かない。消防と警察の催し、1 か月を超える展示は除く |
 | [カーレンダー](https://event.carlife.dev/calendar) | 全国。Instagram と X の告知から集めたもの | 利用規約が見当たらない | 無い | 一覧から詳細のページを専用で読む |
 | [showono.com](https://showono.com/carevent2027-1/) | アメ車・カスタム系。月ごとのまとめ記事 | 利用規約が見当たらない | `/wp-admin/` だけ禁止 | 月 1 記事を専用で読む。記事は「カーイベント」のタグの一覧で見つける (RSS は 10 本で流れる) |
+| [MOONEYES](https://www.mooneyes.co.jp/events-reports/) (2026-12-25 に確認、取り込みはまだ) | 主催者の公式。自社の催しと、出店する全国の催し | 利用規約が見当たらない ([プライバシーポリシー](https://www.mooneyes.co.jp/p_p/)だけ) | 中身が空で、禁止なし | 年間の予定が 1 ページにある。休業日や福袋も混ざるので除く |
 
 ### 見張るページ
 
@@ -55,6 +56,7 @@
 | [J-messe](https://www.jetro.go.jp/j-messe/) (ジェトロ) | [利用規約](https://www.jetro.go.jp/legal/): 事前の許可なくコンテンツを複製・頒布・変更・表示すること | 自動車・部品・整備の見本市の日程 | [案 2](inquiries.md)、2026-12-24 に送信、同日に不可の返事。ページも削除された |
 | [カーイベントマップ](https://carevents.jp/) | [このサイトについて](https://carevents.jp/about.html): 掲載情報をプログラムで機械的にまとめて取得すること | 全国の催し。1 月以降で 433 件 | [案 3](inquiries.md)、2026-12-24 に送信、2026-12-25 に不可の返事 |
 | [CARTUNE](https://cartune.co.jp/) | [規約](https://cartune.co.jp/terms) 第 9 条: 「弊社または他のユーザーの情報の収集のみを目的とする行為」 | オフ会の告知。カーイベントマップも元にしている | 2026-12-24 に送った |
+| [バイクブロス](https://news.bikebros.co.jp/event/) (プロトコーポレーション) | [利用規約](https://www.goobike.com/info/tos.html) (グーバイクと共通) 第2条 (4): 自動化された手段でアクセスすること。robots.txt は禁じていない | バイクの催し | 2026-12-25 に確認。まだ相談していない |
 | [ひたちなかガレージセール](https://hitachinakagarese.livedoor.blog/) | [ライブドアの規約](https://www.livedoor.com/rules/) 1.4.1: 自動化された手段での取得 | 主催者の公式。茨城でほぼ毎月。SHOUEI にも載るが、先の回は公式にしか無い (12/24 の時点) | 連絡先が見つからない。SHOUEI に載ったものだけを使う |
 
 許可が出るまでは取らない。みんカラにしか告知が無い主催者 (武蔵野ガレージセールなど) は、SHOUEI の掲載で足りるかを見る。
