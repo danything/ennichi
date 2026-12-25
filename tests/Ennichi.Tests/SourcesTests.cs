@@ -44,6 +44,35 @@ public sealed class SourcesTests
     }
 
     [TestMethod]
+    public void MOONEYESを読む()
+    {
+        const string Contact = "<br>\n お問い合わせ: <a href=\"https://example.com/\" target=\"_blank\">Official Website</a><br>\n <br>\n";
+        var read = Mooneyes.Read($"""
+            <meta name="description" content="2027年1月10日(日) 説明の中の催し 港の広場 (横浜)" />
+            <div><strong>2027年 EVENT スケジュール</strong><br><strong>(ブルーは海外イベントです)</strong><hr><div>
+            2026年12月31日(木)<br>2027年1月1日(金)、2日(土)<br> <br><span><strong>本店 年末始休業</strong></span><br><br>
+            <img src="x.jpg"> 2027年1月3日(日) &amp; 4日(月)<br>福袋販売<br>本店 (横浜){Contact}
+            2027年1月4日(月)<br>終わった催し<br>港の広場 (横浜){Contact}
+            <img src="x.jpg"> 2027年1月10日(日)<br>Sidewalk Sale<br> 本店 (横浜){Contact}
+            2027年2月20日(土)、21日(日)、22日(月)<br>27th 冬の
+             (開催予定)<br>Custom Show<br> 港の 広場(宮崎){Contact}
+            </div><div><img src="x.jpg">2027年4月30日(金)、5月1日(土)<br>春の集い<br>中止となりました<br>港の広場(愛知){Contact}
+            <span style="color:#0000ff">2027年5月9日(日)<br>Overseas Show<br>Harbor Park (USA)</span>{Contact}
+            2027年6月<br>日の決まらない催し<br>港の広場(東京){Contact}
+            2027年11月7日(日)<br>秋の集い (開催予定)<br>場所未定{Contact}
+            </div></div><footer>2027年12月5日(日)<br>記事の題<br>記事の文</footer>
+            """, Today).ToList();
+        Assert.AreEqual("2027-01-10 sidewalksale,2027-02-20 27th冬のcustomshow,2027-04-30 春の集い,2027-11-07 秋の集い", string.Join(',', read.Select(l => l.Key)));
+        Assert.AreEqual((D("2027-01-10"), "神奈川県", "本店", "https://example.com/"), (read[0].End, read[0].Pref, read[0].Venue, read[0].Link));
+        Assert.AreSequenceEqual(new[] { Genre.Try }, read[0].Genres);
+        Assert.AreEqual(("27th 冬の Custom Show", D("2027-02-22"), "宮崎県", "港の 広場"), (read[1].Name, read[1].End, read[1].Pref, read[1].Venue));
+        Assert.AreSequenceEqual(new[] { Genre.Show }, read[1].Genres);
+        Assert.AreEqual((D("2027-05-01"), "愛知県", Status.Cancelled), (read[2].End, read[2].Pref, read[2].Status));
+        // 場所が未定なら、県も会場も空のまま載せる
+        Assert.AreEqual(("秋の集い", D("2027-11-07"), null, null, Status.Scheduled), (read[3].Name, read[3].Start, read[3].Pref, read[3].Venue, read[3].Status));
+    }
+
+    [TestMethod]
     public void エクスチェンジマートを読む()
     {
         var read = ExchangeMart.Read("""

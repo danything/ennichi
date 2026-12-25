@@ -52,7 +52,7 @@ public static partial class Genre
     private static partial Regex FleaRule();
     [GeneratedRegex(@"(中古車|新型|先行|無人)[^\s|｜]*|実車展示(?=[|｜])")]
     private static partial Regex Dealer();
-    [GeneratedRegex(@"(カー|モーター|サイクル|バイク|オート|車)\s*シ(ョー|ョウ)|(car|motor|motorcycle)\s*show|オートサロン|オートメッセ|オートリミックス|auto\s*showcase|博覧[会會]|展示|フェスティバル|フェスタ|コンクール|festival|car\s*fes|キャンピングカー.{0,10}(ショー|フェア)|(?<!中古)(車|くるま|クルマ)の?(祭|まつり)|(車|くるま|クルマ)博|走行披露|truck\s*masters", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(カー|モーター|サイクル|バイク|オート|車)\s*シ(ョー|ョウ)|(car|motor|motorcycle)\s*show|オートサロン|オートメッセ|オートリミックス|auto\s*showcase|博覧[会會]|展示|フェスティバル|フェスタ|コンクール|festival|car\s*fes|キャンピングカー.{0,10}(ショー|フェア)|(?<!中古)(車|くるま|クルマ)の?(祭|まつり)|(車|くるま|クルマ)博|走行披露|custom\s*show|street\s*car\s*nationals|truck\s*masters", RegexOptions.IgnoreCase)]
     private static partial Regex ShowRule();
     [GeneratedRegex(@"ミーティング|オフ会|(?<!シーズン)オフ(?=[\s\d&!(]|in|$)|(?<!kick[\s-]?|[a-z%])off(?![a-z-])|ツーリング|集い|集う|集ま(る|り|ろう|っちゃえ)|交流会|(?<!体験|商談|試乗|練習)の会(?![場員])|チャリティ撮影会|(ダム|舞子)サンデー|クルージング|(?<!サーキット[・\s]*)クルーズ(?!船)|cars?\s*&\s*coffee|\bcrui?s(e|ing)\b|meeting|touring|gathering|(?<!swap\s*)\bmeet(?![a-z])", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
     private static partial Regex MeetingRule();
@@ -62,7 +62,7 @@ public static partial class Genre
     private static partial Regex TrackRule();
     [GeneratedRegex(@"業界向け|ビジネスデイ|見本市|トレードショー|物流展|(部品|ビジネス)商談会|\bB\s*to\s*B\b", RegexOptions.IgnoreCase)]
     private static partial Regex TradeRule();
-    [GeneratedRegex(@"試乗|乗り比べ|乗りくらべ|(乗車|運転|登坂|キット|装着|整備士|走行)体験|体験(会|イベント)|講習|初売り|(中古車|ジャンボ)(まつり|フェア|市)|(中古車|新型|先行|無人)[^\s|｜]*(展示|フェア|フェスタ|即決|バザール)|実車展示[|｜]|商談会|内覧会")]
+    [GeneratedRegex(@"試乗|乗り比べ|乗りくらべ|(乗車|運転|登坂|キット|装着|整備士|走行)体験|体験(会|イベント)|講習|初売り|(中古車|ジャンボ)(まつり|フェア|市)|(中古車|新型|先行|無人)[^\s|｜]*(展示|フェア|フェスタ|即決|バザール)|実車展示[|｜]|商談会|内覧会|(?i:sidewalk\s*sale)")]
     private static partial Regex TryRule();
     [GeneratedRegex("旧車|(クラシック|オールド|レトロ|ヒストリック|ビンテージ|ヴィンテージ|カスタム)カー|旧型車|名車|大集合|祭典|デコトラ|アートトラック|痛車|ドレスアップ|ショーイベント")]
     private static partial Regex OldCarRule();
