@@ -140,6 +140,16 @@ public sealed class SourcesTests
     }
 
     [TestMethod]
+    public void showonoの前の催しから写ったままの説明文はジャンルに使わない()
+    {
+        static string Event(string name, string intro, string fee = "") => $"<h4>{name}(2027年1月31日(日))</h4><p>{intro}</p><p><strong>開催日時</strong>：2027年1月31日(日)</p>{fee}";
+        const string Intro = "約40店舗のフリーマーケットも同時開催されます。";
+        var read = Showono.Read(Event("港のカーショー", Intro) + Event("山のモーターショー", Intro) + Event("川のモーターショー", Intro, "<p><strong>出店料</strong>：スワップミート 500円</p>")
+            + Event("港のカーショー", Intro) + Event("丘のカーショー", "") + Event("森のカーショー", ""), "https://showono.com/carevent2027-1/");
+        Assert.AreEqual("フリマ,展示・ショー|展示・ショー|スワップミート,展示・ショー|フリマ,展示・ショー|展示・ショー|展示・ショー", string.Join('|', read.Select(l => string.Join(',', l.Genres))));
+    }
+
+    [TestMethod]
     public async Task カーイベントナビの一覧を読む()
     {
         static string Card(string slug, string date, string title, string place = "千葉県・見本市") => $"""
