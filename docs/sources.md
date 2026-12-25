@@ -56,7 +56,7 @@
 | [J-messe](https://www.jetro.go.jp/j-messe/) (ジェトロ) | [利用規約](https://www.jetro.go.jp/legal/): 事前の許可なくコンテンツを複製・頒布・変更・表示すること | 自動車・部品・整備の見本市の日程 | [案 2](inquiries.md)、2026-12-24 に送信、同日に不可の返事。ページも削除された |
 | [カーイベントマップ](https://carevents.jp/) | [このサイトについて](https://carevents.jp/about.html): 掲載情報をプログラムで機械的にまとめて取得すること | 全国の催し。1 月以降で 433 件 | [案 3](inquiries.md)、2026-12-24 に送信、2026-12-25 に不可の返事 |
 | [CARTUNE](https://cartune.co.jp/) | [規約](https://cartune.co.jp/terms) 第 9 条: 「弊社または他のユーザーの情報の収集のみを目的とする行為」 | オフ会の告知。カーイベントマップも元にしている | 2026-12-24 に送った |
-| [バイクブロス](https://news.bikebros.co.jp/event/) (プロトコーポレーション) | [利用規約](https://www.goobike.com/info/tos.html) (グーバイクと共通) 第2条 (4): 自動化された手段でアクセスすること。robots.txt は禁じていない | バイクの催し | 2026-12-25 に確認。まだ相談していない |
+| [バイクブロス](https://news.bikebros.co.jp/event/) (プロトコーポレーション) | [利用規約](https://www.goobike.com/info/tos.html) (グーバイクと共通) 第2条 (4): 自動化された手段でアクセスすること。robots.txt は禁じていない | バイクの催し | [案 5](inquiries.md)、2026-12-25 に送信、返事待ち |
 | [ひたちなかガレージセール](https://hitachinakagarese.livedoor.blog/) | [ライブドアの規約](https://www.livedoor.com/rules/) 1.4.1: 自動化された手段での取得 | 主催者の公式。茨城でほぼ毎月。SHOUEI にも載るが、先の回は公式にしか無い (12/24 の時点) | 連絡先が見つからない。SHOUEI に載ったものだけを使う |
 
 許可が出るまでは取らない。みんカラにしか告知が無い主催者 (武蔵野ガレージセールなど) は、SHOUEI の掲載で足りるかを見る。
