@@ -37,7 +37,7 @@
     <ul class="item-list">
         @foreach (var l in Model.Listings)
         {
-            <li class="item row">
+            <li class="item row" id="listing-@(l.Id)">
                 <div>
                     <a href="@l.Url" rel="noreferrer">@Ennichi.Sources.Get(l.Source).Name</a>
                     <span class="small muted">@l.Name・@Format.Range(l)@(l.Gone ? "・消えています" : "")</span>

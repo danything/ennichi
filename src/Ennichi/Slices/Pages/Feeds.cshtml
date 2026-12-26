@@ -13,7 +13,7 @@
     @foreach (var f in Model.Feeds)
     {
         var filter = Filter.From(f.Query);
-        <li class="item">
+        <li class="item" id="feed-@(f.Id)">
             <a href="@((filter with { Period = "all" }).Url)">@filter.Label</a>
             <label class="field"><span>購読 URL</span><input readonly value="@($"{Model.Origin}/ical/{f.Token}.ics")" /></label>
             <div class="actions">

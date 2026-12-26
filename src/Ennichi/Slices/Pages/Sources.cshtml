@@ -8,7 +8,7 @@
 <ul class="item-list">
     @foreach (var (source, s) in Model.Sources)
     {
-        <li class="item">
+        <li class="item" id="source-@(source.Id)">
             <a href="@source.Home" rel="noreferrer">@source.Name</a>
             <span class="small muted num">最後に集めた日時: @Format.Time(s.OkAt)・@s.Count 件</span>
             @if (s.FirstRun(Model.Now) is { } first)
@@ -29,4 +29,4 @@
         </li>
     }
 </ul>
-<form method="post" action="/logout"><button class="secondary">ログアウト</button></form>
+<form method="post" action="/logout" data-no-sutto><button class="secondary">ログアウト</button></form>
