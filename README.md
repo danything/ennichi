@@ -21,7 +21,7 @@
 
 コンテナは `ghcr.io/danything/ennichi` です。利用者は uid 1000 で、`/app/data` にボリュームを付けます。
 
-ログインが要らないのは `/healthz`、CSS とアイコン、`/ical/<長い文字列>.ics` だけです。購読 URL はアプリのログに出ません。前に置く Gateway やプロキシのアクセスログにも、`/ical/` のパスを残さないでください。
+ログインが要らないのは `/healthz`、CSS・JS とアイコン、`/ical/<長い文字列>.ics` だけです。購読 URL はアプリのログに出ません。前に置く Gateway やプロキシのアクセスログにも、`/ical/` のパスを残さないでください。
 
 ## 開発
 
@@ -29,4 +29,4 @@
 dotnet run --project tests/Ennichi.Tests
 ```
 
-`dotnet run --project src/Ennichi` で起動すると、掲載サイトを実際に取ります (同じサイトへは 10 秒ずつ空け、1 日 1 回)。画面の CSS の一部 (Blades) は Dockerfile が取るので、見た目はイメージで確かめます。手元では何度も起動し直さず、`data/ennichi.db` を残しておいてください。
+`dotnet run --project src/Ennichi` で起動すると、掲載サイトを実際に取ります (同じサイトへは 10 秒ずつ空け、1 日 1 回)。画面の CSS の一部 (Blades) と、ページ移動を速くする JS ([sutto](https://github.com/danything/sutto)) は Dockerfile が取るので、見た目と動きはイメージで確かめます。手元では何度も起動し直さず、`data/ennichi.db` を残しておいてください。

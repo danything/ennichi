@@ -44,6 +44,7 @@ public static class App
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapStaticAssets().AllowAnonymous();
+        Assets.Load(app);
         app.MapGet("/healthz", () => "ok").AllowAnonymous();
         app.MapPages();
         app.MapFeeds(config);

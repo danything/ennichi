@@ -195,6 +195,15 @@ public sealed partial class AppTests
     }
 
     [TestMethod]
+    public async Task CSSのURLには中身のハッシュが入りログイン無しで読める()
+    {
+        await using var host = await StartAsync();
+        var css = AppCss().Match(await host.Http.GetStringAsync("/", Ct)).Value;
+        using var outside = new HttpClient { BaseAddress = host.Http.BaseAddress };
+        Assert.AreEqual("text/css", (await outside.GetAsync(css, Ct)).EnsureSuccessStatusCode().Content.Headers.ContentType!.MediaType);
+    }
+
+    [TestMethod]
     public async Task 月のカレンダーで見る()
     {
         await using var host = await StartAsync();
@@ -302,6 +311,9 @@ public sealed partial class AppTests
         Assert.IsFalse(host.Store.State("shouei").Stopped);
         Assert.IsNull(host.Store.State("shouei").TriedAt);
     }
+
+    [GeneratedRegex("/app\\.[0-9a-z]+\\.css")]
+    private static partial Regex AppCss();
 
     [GeneratedRegex("^[0-9a-f]{64}$")]
     private static partial Regex Hex();
