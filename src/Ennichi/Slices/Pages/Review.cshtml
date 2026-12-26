@@ -15,7 +15,7 @@
         <ul class="item-list">
             @foreach (var d in Model.Doubts)
             {
-                <li class="item">
+                <li class="item" id="doubt-@(d.A.Id)-@(d.B.Id)">
                     @foreach (var l in new[] { d.A, d.B })
                     {
                         <div class="pair">
