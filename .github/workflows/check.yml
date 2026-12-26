@@ -19,7 +19,7 @@ jobs:
       - run: dotnet format --verify-no-changes
       - run: dotnet run --project tests/Ennichi.Tests
 
-  # イメージ (Native AOT) を組めるか。置くのは docker-publish.yml
+  # イメージ (Native AOT) を組めて、画面の CSS と JS がそろうか。置くのは docker-publish.yml
   image:
     runs-on: ubuntu-latest
     steps:
@@ -30,5 +30,17 @@ jobs:
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
+          load: true
+          tags: ennichi
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # blades.css と sutto.js は Dockerfile が置くので、テストではなくここで見る。掲載サイトを取りに行かないように、外へ出られない網で動かす
+      - run: |
+          docker network create --internal closed
+          docker run -d --name app --network closed -e PUBLIC_URL=http://localhost:8080 -e OIDC_ISSUER=http://127.0.0.1:1 -e OIDC_CLIENT_ID=x -e OIDC_CLIENT_SECRET=x ennichi
+          url="http://$(docker inspect -f '{{.NetworkSettings.Networks.closed.IPAddress}}' app):8080"
+          page=$(curl -fsS --retry 20 --retry-delay 1 --retry-all-errors "$url/logged-out")
+          for f in 'blades\.[0-9a-z]+\.css' 'app\.[0-9a-z]+\.css' 'sutto\.[0-9a-z]+\.js'; do
+            path=$(grep -oE "/$f" <<< "$page")
+            curl -fsSI "$url$path"
+          done

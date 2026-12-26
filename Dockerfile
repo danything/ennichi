@@ -13,6 +13,10 @@ ADD https://registry.npmjs.org/@sveti/blades/-/blades-${BLADES_VERSION}.tgz /tmp
 RUN tar xzf /tmp/blades.tgz -C /tmp && mkdir -p /out/app/licenses/blades && cp /tmp/package/LICENSE.md /out/app/licenses/blades/ \
  && cd /tmp/package/css/layered \
  && cat variables.css layout/document.css components/card.css components/modal.css components/modal-modern.css utilities.css > /src/src/Ennichi/wwwroot/blades.css
+# 画面の移動を読み込み表示なしにする JS
+# renovate: datasource=github-releases depName=danything/sutto
+ARG SUTTO_VERSION=v1.1.0
+ADD --chmod=644 https://github.com/danything/sutto/releases/download/${SUTTO_VERSION}/sutto.js src/Ennichi/wwwroot/
 RUN dotnet publish src/Ennichi --no-restore -r linux-x64 -p:CopyOutputSymbolsToPublishDirectory=false -o /out/app \
  && mkdir /out/data
 # 実行ファイルに入るパッケージのライセンス。文を同梱しないものは、下で上流のタグから取る。パッケージのバージョンを上げたら、タグも合わせる (Microsoft のものは .NET と同じ MIT)

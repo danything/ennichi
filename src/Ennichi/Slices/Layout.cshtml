@@ -8,8 +8,17 @@
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/blades.css" />
-    <link rel="stylesheet" href="/app.css" />
+    @foreach (var css in new[] { "blades.css", "app.css" })
+    {
+        if (Assets.Url(css) is { } url)
+        {
+            <link rel="stylesheet" href="@url" />
+        }
+    }
+    @if (Assets.Url("sutto.js") is { } sutto)
+    {
+        <script type="module" src="@sutto"></script>
+    }
     <title>@Model.Title | ennichi</title>
 </head>
 <body>

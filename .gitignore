@@ -9,3 +9,4 @@ obj/
 
 # Dockerfile が置く
 /src/Ennichi/wwwroot/blades.css
+/src/Ennichi/wwwroot/sutto.js
