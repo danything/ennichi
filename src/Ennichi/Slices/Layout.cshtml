@@ -15,21 +15,26 @@
             <link rel="stylesheet" href="@url" />
         }
     }
-    @if (Assets.Url("sutto.js") is { } sutto)
+    @if (Assets.Url("htmx.js") is { } htmx)
     {
-        <script type="module" src="@sutto"></script>
+        <meta name="htmx-config" content='{"extensions":"hx-head,preload","defaultTimeout":10000}' />
+        <script src="@htmx" defer></script>
     }
     <title>@Model.Title | ennichi</title>
 </head>
-<body>
+@* リンクとフォームで、変わる所だけを入れ替える。.ahead のリンクは見えたら先読みする (合図は app.css の動き)。続けて押したら最後のものへ移り (replace は、先読みの途中のリンクで前の画面に戻る。htmx #4248)、送っている間はボタンを押せなくする *@
+<body hx-boost:inherited="swap:innerMorph" hx-sync:inherited="body:queue last" hx-disable:inherited="findAll button" hx-indicator:inherited="body"
+      hx-preload:inherited="animationstart timeout:300s, mouseenter, touchstart, focus" hx-config:inherited='{"headers":{"HX-Version":"@Assets.Url("htmx.js")"}}'>
+@* 移った先の題を読み上げに伝える *@
+<p class="page-title" role="status">@Model.Title</p>
 <header class="page bar">
     <a class="logo" href="/">ennichi</a>
     @if (Model.Path is not null)
     {
-        <nav class="links" aria-label="主な画面">
+        <nav id="@Htmx.Fresh("links")" class="links" aria-label="主な画面">
             @foreach (var l in NavLink.All)
             {
-                <a class="pick-line" href="@l.Href" aria-current="@(Model.Path == l.Href ? "page" : null)">@l.Label</a>
+                <a class="pick-line ahead unreduce-motion" href="@l.Href" aria-current="@(Model.Path == l.Href ? "page" : null)">@l.Label</a>
             }
         </nav>
     }
@@ -39,10 +44,10 @@
 </main>
 @if (Model.Path is not null)
 {
-    <nav class="tabbar" aria-label="主な画面">
+    <nav id="@Htmx.Fresh("tabbar")" class="tabbar" aria-label="主な画面">
         @foreach (var l in NavLink.All)
         {
-            <a href="@l.Href" aria-current="@(Model.Path == l.Href ? "page" : null)">
+            <a class="ahead unreduce-motion" href="@l.Href" aria-current="@(Model.Path == l.Href ? "page" : null)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@(new HtmlString(l.Icon))</svg>
                 <span class="pick-line">@l.Label</span>
             </a>

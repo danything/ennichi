@@ -8,9 +8,9 @@
 }
 <div class="head">
     <h1>催し</h1>
-    <nav class="chips views" aria-label="見かた">
-        <a class="chip pick-line" href="@f.ToList.Url" aria-current="@(f.Calendar ? null : "true")">一覧</a>
-        <a class="chip pick-line" href="@f.ToCalendar.Url" aria-current="@(f.Calendar ? "true" : null)">カレンダー</a>
+    <nav id="@Htmx.Fresh("views")" class="chips views" aria-label="見かた">
+        <a class="chip pick-line ahead unreduce-motion" href="@f.ToList.Url" aria-current="@(f.Calendar ? null : "true")">一覧</a>
+        <a class="chip pick-line ahead unreduce-motion" href="@f.ToCalendar.Url" aria-current="@(f.Calendar ? "true" : null)">カレンダー</a>
     </nav>
 </div>
 @foreach (var w in Model.Waiting)
