@@ -63,6 +63,13 @@ public static class Login
                             await RefuseAsync(ctx.Response, StatusCodes.Status401Unauthorized, "ログインが切れました。画面を開き直してください");
                             return;
                         }
+                        // htmx は IdP への転送を追えないので、ブラウザで開き直させる
+                        if (Htmx.Is(ctx.Request))
+                        {
+                            ctx.HandleResponse();
+                            Htmx.Reopen(ctx.HttpContext, config);
+                            return;
+                        }
                         // 戻り先は PUBLIC_URL から組む (Host ヘッダに頼らない)
                         ctx.ProtocolMessage.RedirectUri = config.Origin + CallbackPath;
                     },
