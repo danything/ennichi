@@ -133,6 +133,27 @@ public sealed partial class AppTests
     }
 
     [TestMethod]
+    public async Task htmxの入れ替えでは済まないときは開き直させる()
+    {
+        await using var host = await Host.StartAsync(Ct);
+        async Task<string?> ReopenAsync(string path, string version)
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, path);
+            req.Headers.Add("HX-Request", "true");
+            req.Headers.TryAddWithoutValidation("HX-Version", version);
+            var res = await host.Http.SendAsync(req, Ct);
+            Assert.AreEqual(HttpStatusCode.OK, res.StatusCode, path);
+            return res.Headers.TryGetValues("HX-Redirect", out var to) ? to.Single() : null;
+        }
+        // ログインが切れた (IdP への転送は返さない)
+        Assert.AreEqual($"{host.Http.BaseAddress}?pref=x", await ReopenAsync("/?pref=x", Assets.Url("htmx.js") ?? ""));
+        Assert.AreEqual(HttpStatusCode.OK, (await host.FollowAsync("/", Ct)).StatusCode);
+        Assert.IsNull(await ReopenAsync("/?pref=x", Assets.Url("htmx.js") ?? ""));
+        // 画面の htmx が古い
+        Assert.AreEqual($"{host.Http.BaseAddress}feeds", await ReopenAsync("/feeds", "/htmx.old.js"));
+    }
+
+    [TestMethod]
     public async Task ロールの無い人と署名の無いトークンと他所からの送信は断る()
     {
         await using var host = await Host.StartAsync(Ct);

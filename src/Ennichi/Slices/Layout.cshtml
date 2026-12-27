@@ -15,13 +15,18 @@
             <link rel="stylesheet" href="@url" />
         }
     }
-    @if (Assets.Url("sutto.js") is { } sutto)
+    @if (Assets.Url("htmx.js") is { } htmx)
     {
-        <script type="module" src="@sutto"></script>
+        <meta name="htmx-config" content='{"extensions":"hx-head,preload"}' />
+        <script src="@htmx" defer></script>
     }
     <title>@Model.Title | ennichi</title>
 </head>
-<body>
+@* リンクとフォームで、変わる所だけを入れ替える。後から押したものを優先し、送っている間はボタンを押せなくする *@
+<body hx-boost:inherited="swap:innerMorph" hx-sync:inherited="body:replace" hx-disable:inherited="findAll button" hx-indicator:inherited="body"
+      hx-preload:inherited="mouseenter, touchstart, focus" hx-config:inherited='{"headers":{"HX-Version":"@Assets.Url("htmx.js")"}}'>
+@* 移った先の題を読み上げに伝える *@
+<p class="page-title" role="status">@Model.Title</p>
 <header class="page bar">
     <a class="logo" href="/">ennichi</a>
     @if (Model.Path is not null)

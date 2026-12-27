@@ -40,7 +40,10 @@ public static class App
             return next(http);
         });
         app.UseResponseCompression();
+        // 本文の無い応答は、htmx が白い画面にする
+        app.UseStatusCodePages("text/plain; charset=utf-8", "開けませんでした ({0})");
         app.UseSameOrigin(config);
+        app.UseHtmx(config);
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapStaticAssets().AllowAnonymous();
