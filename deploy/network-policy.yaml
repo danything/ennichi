@@ -42,6 +42,7 @@ spec:
         - matchName: event.carlife.dev
         - matchName: careventnavi.jp
         - matchName: www.mooneyes.co.jp
+        - matchName: shops.naps-jp.com
       toPorts:
         - ports:
             - port: "443"
