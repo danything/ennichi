@@ -117,7 +117,12 @@ public static class App
     {
         static string Token() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
 
-        app.MapGet("/feeds", IResult (Store store) => Feeds.Create(new(config.Origin, store.Feeds())));
+        app.MapGet("/feeds", IResult (HttpResponse res, Store store) =>
+        {
+            // トークンの入った URL が出るので、ブラウザに持たせない
+            res.Headers.CacheControl = "no-store";
+            return Feeds.Create(new(config.Origin, store.Feeds()));
+        });
         app.MapPost("/feeds", async (HttpRequest req, Store store) =>
         {
             store.AddFeed(Token(), Filter.From((await req.ReadFormAsync())["query"]).Query);
