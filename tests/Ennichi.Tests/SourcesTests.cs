@@ -73,6 +73,55 @@ public sealed class SourcesTests
     }
 
     [TestMethod]
+    public async Task ナップスのミーティングを読む()
+    {
+        static string Row(string id, string start, string? end = null) => $"""
+            <div class="salebox_top clearfix"><div class="img"><a href="https://shops.naps-jp.com/events/{id}/"><img alt="x"></a></div>
+            <div class="title"><a href="https://shops.naps-jp.com/events/{id}/">題</a></div>
+            <dl><dt>開催日：</dt>
+            <dd> {start}（日） ～<br> {end ?? start}（日）</dd></dl></div>
+            """;
+        static string Page(string title, string place, string note = "", string shops = "<span>ナップス見本店</span>") => $"""
+            <h1 class="title" style="margin: 0;">{title}</h1><div class="post-content"><div class="shop_sale">
+            {shops}</div><div class="cat_sale"><span>ミーティングイベント</span></div>
+            <p>交流の場です。{note}</p><p>【開催日時】<br />
+            1月10日(日)　10:00～14:00</p><p>【開催場所】<br />{place}</p>
+            <p>【イベント注意事項】<br />※イベントは予告なく変更・中止する場合がございます。<!-- 1月10日は中止になりました --></p></div>
+            <div class="btn btn-pink"><a href="/">ナップス見本店</a></div>
+            <h2>開催店舗：ナップス見本店</h2><ul><li><strong>住所：</strong>〒000-0000 千葉県見本市1-2</li><li><strong>TEL：</strong>000</li></ul>
+            <ul><li><a href="/">1月10日の別の催しは中止になりました</a></li></ul>
+            """;
+        const string Shop = """<a href="/">ナップス 見本店</a> (駐車場)""";
+        var saved = new List<Listing>();
+        var got = new List<string>();
+        var keys = await Naps.CollectAsync(new(url =>
+        {
+            got.Add(url["https://shops.naps-jp.com/".Length..]);
+            return Task.FromResult(got[^1] switch
+            {
+                "sale_cat/meeting/" => Row("1", "2027/01/10") + Row("2", "2027/01/16", "2027/01/17") + Row("9", "2026/12/27") + """<a href="https://shops.naps-jp.com/sale_cat/meeting/page/2/">2</a>""",
+                "sale_cat/meeting/page/2/" => Row("3", "2027/01/24") + Row("4", "2027/01/31") + """<a href="https://shops.naps-jp.com/sale_cat/meeting/page/3/">3</a>""",
+                "sale_cat/meeting/page/3/" => Row("8", "2026/11/01") + """<a href="https://shops.naps-jp.com/sale_cat/meeting/page/4/">4</a>""",
+                "events/1/" => Page("【1/10(日)開催決定！】見本ミーティング inナップス 見本店", Shop),
+                "events/2/" => Page("【ナップス見本店】何台来る？選手権", Shop, "1月16日は雨のため中止となりました。"),
+                "events/3/" => Page("【赤い車】の朝会", "港の広場（埼玉県見本市3）"),
+                _ => Page("全店の集い", "", shops: "<span>ナップス見本店</span><span>ナップス港店</span>"),
+            });
+        }, new Dictionary<string, Listing>(), Today, saved.Add));
+        // 終わったものだけのページで止まる
+        Assert.AreEqual("sale_cat/meeting/,sale_cat/meeting/page/2/,sale_cat/meeting/page/3/,events/1/,events/2/,events/3/,events/4/", string.Join(',', got));
+        Assert.AreEqual("1,2,3,4", string.Join(',', keys.Order()));
+        Assert.AreEqual(("見本ミーティング", "ナップス見本店", "千葉県", "千葉県見本市1-2", "10:00～14:00", Status.Scheduled),
+            (saved[0].Name, saved[0].Venue, saved[0].Pref, saved[0].Address, saved[0].Hours, saved[0].Status));
+        Assert.AreEqual((D("2027-01-10"), "https://shops.naps-jp.com/events/1/"), (saved[0].Start, saved[0].Url));
+        Assert.AreEqual(("何台来る？選手権", D("2027-01-16"), D("2027-01-17"), Status.Cancelled), (saved[1].Name, saved[1].Start, saved[1].End, saved[1].Status));
+        // 店の外で開くものは、店の住所にしない。店が 2 つ以上なら、場所は分からない
+        Assert.AreEqual(("【赤い車】の朝会", "港の広場", "埼玉県"), (saved[2].Name, saved[2].Venue, saved[2].Pref));
+        Assert.AreEqual((null, null), (saved[3].Venue, saved[3].Pref));
+        Assert.IsTrue(saved.All(l => l.Genres.SequenceEqual([Genre.Meeting])));
+    }
+
+    [TestMethod]
     public void エクスチェンジマートを読む()
     {
         var read = ExchangeMart.Read("""

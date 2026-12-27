@@ -21,6 +21,7 @@ public static class Sources
     public static readonly Source[] All =
     [
         new("exchangemart", "エクスチェンジマート", "https://exchangemart.xsrv.jp/", true, OnePage(ExchangeMart.Page, ExchangeMart.Read)),
+        new("naps", "ナップス", Naps.Home, true, Naps.CollectAsync),
         new("dupcar", "ドレスアップカーイベント.com", "https://dupcar-event.com/", false, DupCar.CollectAsync),
         new("shouei", "SHOUEI NET SHOP", "https://www.shoueinetshop.com/", false, OnePage(Shouei.Page, Shouei.Read)),
         new("yoneoyaji", "よねおやじ旧車催事暦", "https://www.midoriga-oka.com/yog/", false, YoneOyaji.CollectAsync),

@@ -21,6 +21,7 @@
 | [カーレンダー](https://event.carlife.dev/calendar) | 全国。Instagram と X の告知から集めたもの | 利用規約が見当たらない | 無い | 一覧から詳細のページを専用で読む |
 | [showono.com](https://showono.com/carevent2027-1/) | アメ車・カスタム系。月ごとのまとめ記事 | 利用規約が見当たらない | `/wp-admin/` だけ禁止 | 月 1 記事を専用で読む。記事は「カーイベント」のタグの一覧で見つける (RSS は 10 本で流れる) |
 | [MOONEYES](https://www.mooneyes.co.jp/events-reports/) (2026-12-25 に確認) | アメ車・カスタム系。自社の催しと、出店する全国の催し | 利用規約が見当たらない ([プライバシーポリシー](https://www.mooneyes.co.jp/p_p/)だけ) | 中身が空で、禁止なし | 年間の予定の 1 ページだけを専用で読む。店の休みと福袋、場所の後ろの (横浜) などから県の決まらないもの (国外) は除く。「場所未定」は県なしで取る |
+| [ナップス](https://shops.naps-jp.com/sale_cat/meeting/) (2026-12-27 に確認) | バイク用品店の店先で開く、車種別などのミーティング。主催者の公式 | 店舗サイトに利用規約が見当たらない。通販サイトの[利用規約](https://www.naps-jp.com/Page/guide_member.aspx)にも取得の禁止なし | `/wp-admin/` だけ禁止 | 「ミーティングイベント」の分類の一覧から、詳細のページを専用で読む。売り出し・特典・講座の分類は取らない |
 
 ### 見張るページ
 
@@ -34,6 +35,7 @@
 | アサクラメント、New Year Show (福岡・久留米) | [主催者のブログ](https://ameblo.jp/ftwshow/) | 2027-01-17、03-14 | [Ameba の規約](https://helps.ameba.jp/rules/post_104.html)に取得の禁止は見当たらない。robots.txt は一般の bot に引数付きの URL だけ禁止。RSS は robots.txt が 403 なので使わない |
 | 四国部品交換会 (徳島) | [告知を載せる店のブログ](https://ameblo.jp/johnbullr024/) | 2027-04-18 | 同上 |
 | キャンピングカーショー (全国) | [JRVA](https://jrva-event.com/) | 2027-02-05 ほか | [規約](https://jrva-event.com/terms/)は、法律で認められる範囲を超える複製を禁じる。`/wp/wp-admin/` だけ禁止 |
+| 昭和レトロカーミート (千葉・蘇我。スワップミートの出店あり) | [八重洲出版の公式](https://retrocar.yaesu-net.co.jp/) (2026-12-27 に確認) | 未発表 (前回は 2026-10-18) | 利用規約が見当たらない。robots.txt は無い |
 
 法人向けと大規模な催し (オートモーティブワールド、IAAE、オートサービスショーなど) は年に 1 回なので、自動で取らず手で入れる。
 
@@ -68,6 +70,24 @@
 - **会場の予定表** (サーキット、展示場): レースが中心で、欲しい催しがほとんど無い。
 - **ジモティー、Google ニュースの RSS、浜名湖 2&4 スワップミートのブログ:** 規約か robots.txt が自動の取得を禁じる。
 - **Peatix、Eventbrite、Meetup、Ticketmaster、PredictHQ:** 使える検索の API が無いか、有料か、日本が対象外か、保存を禁じる。
+
+### 2026-12-27 に調べた 11 サイト
+
+どれも取らない。規約の理由が無いところも、これからの催しの一覧が無い。
+
+| サイト | 理由 |
+| --- | --- |
+| [2りんかん](https://2rinkan.jp/event/) | 店先のミーティングと「2りんかん祭り」があるが、[Q&A](https://2rinkan.jp/company/qa.html) とページの下で、許可の無い複製と転用を禁じる。**許可が出れば使いたい** |
+| [webオートバイ](https://www.autoby.jp/) | [利用規約](https://www.autoby.jp/terms) 4-4: サービスの利用以外の目的での複製と保存を、書面の許可なしでは禁じる。催しは記事の中にだけある |
+| [バイクのニュース](https://bike-news.jp/) | [サイトの説明](https://bike-news.jp/about)で、無断の転用と複製を禁じる。催しの一覧は無い |
+| [AUTOCAR JAPAN](https://www.autocar.jp/) | [著作権のページ](https://www.autocar.jp/copyright/)で、許諾の無い複製・転用などを断っている。催しの一覧は見当たらない |
+| [MOBY](https://car-moby.jp/article/event/) | [サイトポリシー](https://car-moby.jp/article/sitepolicy/)で、無断の複製を禁じる。催しは終わった後の記事が中心 |
+| [Time Out Tokyo](https://www.timeout.jp/tokyo/ja) | [利用規約](https://www.timeout.jp/tokyo/ja/terms-use)で、許可の無い複製・転載を禁じる。車の催しの一覧も見当たらない |
+| [webCG](https://www.webcg.net/) | [著作権のページ](https://www.webcg.net/list/info/right_privacy)は私的使用を認めるが、催しの一覧が見当たらない |
+| [アップガレージ](https://www.upgarage.com/) | サイトマップに催しのページが見当たらない。[利用規約](https://www.upgarage.com/terms)は JS で出るページで、本文は未確認 |
+| [オールドタイマー](https://www.yaesu-net.co.jp/magazine/oldtimer/) (八重洲出版) | 雑誌の案内で、催しの一覧が見当たらない。自社の催しは、上の「見張るページ」に入れた |
+| [レッツゴー4WD](https://www.bunyusha-p.com/) (文友舎) | 雑誌の案内で、催しの一覧が見当たらない |
+| [骨董市サイト](https://kottouichi.jp/) | 規約も robots.txt も無いが、骨董市だけで、車とバイクの催しではない |
 
 ## 公開するとき
 
