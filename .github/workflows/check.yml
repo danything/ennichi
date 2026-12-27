@@ -41,6 +41,6 @@ jobs:
           url="http://$(docker inspect -f '{{.NetworkSettings.Networks.closed.IPAddress}}' app):8080"
           page=$(curl -fsS --retry 20 --retry-delay 1 --retry-all-errors "$url/logged-out")
           for f in 'blades\.[0-9a-z]+\.css' 'app\.[0-9a-z]+\.css' 'htmx\.[0-9a-z]+\.js'; do
-            path=$(grep -oE "/$f" <<< "$page")
+            path=$(grep -m1 -oE "/$f" <<< "$page")
             curl -fsSI "$url$path"
           done
