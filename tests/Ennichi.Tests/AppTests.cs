@@ -145,6 +145,8 @@ public sealed partial class AppTests
             Assert.AreEqual(HttpStatusCode.OK, res.StatusCode, path);
             return res.Headers.TryGetValues("HX-Redirect", out var to) ? to.Single() : null;
         }
+        // IdP への転送は、戻ったときに使い回させない
+        Assert.IsTrue((await host.Http.GetAsync("/", Ct)).Headers.CacheControl!.NoStore);
         // ログインが切れた (IdP への転送は返さない)
         Assert.AreEqual($"{host.Http.BaseAddress}?pref=x", await ReopenAsync("/?pref=x", Assets.Url("htmx.js") ?? ""));
         Assert.AreEqual(HttpStatusCode.OK, (await host.FollowAsync("/", Ct)).StatusCode);

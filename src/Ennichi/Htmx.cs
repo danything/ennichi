@@ -37,7 +37,9 @@ public static class Htmx
             }
             res.OnStarting(() =>
             {
-                if (res.StatusCode == StatusCodes.Status200OK && res.ContentType?.StartsWith("text/html", StringComparison.Ordinal) == true && res.Headers.CacheControl.Count == 0)
+                // 転送は持たせない。戻るときは古い控えも使われ、ログインし直した後にもう一度 IdP へ送られて失敗する
+                if (res.StatusCode is >= 300 and < 400 and not StatusCodes.Status304NotModified && res.Headers.CacheControl.Count == 0) res.Headers.CacheControl = "no-store";
+                else if (res.StatusCode == StatusCodes.Status200OK && res.ContentType?.StartsWith("text/html", StringComparison.Ordinal) == true && res.Headers.CacheControl.Count == 0)
                 {
                     res.Headers.CacheControl = "private, max-age=30";
                     res.Headers.AppendCommaSeparatedValues("Vary", "Cookie");
