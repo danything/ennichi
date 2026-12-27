@@ -41,6 +41,7 @@ public static class App
         });
         app.UseResponseCompression();
         app.UseSameOrigin(config);
+        app.PrefetchLogin();
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapStaticAssets().AllowAnonymous();
