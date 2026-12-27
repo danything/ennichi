@@ -71,9 +71,9 @@ public static class Merge
         // 同じ掲載サイトに今も別々に載っているものは、別の催し
         bool Conflict(Listing a, Listing b) => group[a.Id].Any(x => group[b.Id].Any(y => x.Source == y.Source && !x.Gone && !y.Gone));
 
-        var pairs = (from a in listings
-                     from b in listings
-                     where a.Id < b.Id
+        var pairs = (from p in Overlaps(listings)
+                     let a = p.A
+                     let b = p.B
                      let c = Compare(a, b)
                      where c.Verdict != Verdict.Different
                      orderby c.Score descending, a.Id, b.Id
@@ -99,12 +99,26 @@ public static class Merge
     static string? Guess(Listing l, IReadOnlyCollection<Listing> all) => l.Venue is { Length: >= 3 } v
         && all.Where(o => o.Pref is not null && $"{o.Name}\n{o.Venue}\n{o.Address}".Contains(v, StringComparison.Ordinal)).Select(o => o.Pref).Distinct().ToList() is [var pref] ? pref : null;
 
+    /// <summary>日の重なりうる組 (番号の小さいほうが A)。全部の組を比べると、掲載が増えたときに遅い</summary>
+    static IEnumerable<(Listing A, Listing B)> Overlaps(IEnumerable<Listing> listings)
+    {
+        var spans = listings.Select(l => (Listing: l, From: Days(l).Min(d => d.From), To: Days(l).Max(d => d.To))).OrderBy(s => s.From).ToList();
+        for (var i = 0; i < spans.Count; i++)
+            for (var j = i + 1; j < spans.Count && spans[j].From <= spans[i].To; j++)
+            {
+                var (a, b) = (spans[i].Listing, spans[j].Listing);
+                yield return a.Id < b.Id ? (a, b) : (b, a);
+            }
+    }
+
     static (Verdict Verdict, double Score) Compare(Listing a, Listing b)
     {
         if (!Days(a).Any(x => Days(b).Any(y => x.From <= y.To && y.From <= x.To))) return default;
+        var place = Near(a, b);
+        if (place is false) return default;
         var name = Similarity.Of(a.Name, b.Name);
         // 会場が分からないか似ていなくても、市が同じで名前が似ているか、県と名前が同じなら同じ催し
-        var near = Near(a, b) ?? (name >= 0.6 && SameCity(a, b) || SameName(a, b, name) ? true : null);
+        var near = place ?? (name >= 0.6 && SameCity(a, b) || SameName(a, b, name) ? true : null);
         var verdict = (near, name) switch
         {
             (true, >= 0.6) => Verdict.Same,
