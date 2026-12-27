@@ -54,6 +54,8 @@ public static class App
         app.MapPost("/logout", async (HttpContext http) =>
         {
             await http.SignOutAsync();
+            // ブラウザに持たせた画面も消す
+            http.Response.Headers["Clear-Site-Data"] = "\"cache\"";
             return Results.Redirect("/logged-out");
         });
         app.MapGet("/logged-out", IResult () => LoggedOut.Create()).AllowAnonymous();

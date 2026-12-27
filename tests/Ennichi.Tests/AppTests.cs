@@ -149,6 +149,15 @@ public sealed partial class AppTests
         Assert.AreEqual($"{host.Http.BaseAddress}?pref=x", await ReopenAsync("/?pref=x", Assets.Url("htmx.js") ?? ""));
         Assert.AreEqual(HttpStatusCode.OK, (await host.FollowAsync("/", Ct)).StatusCode);
         Assert.IsNull(await ReopenAsync("/?pref=x", Assets.Url("htmx.js") ?? ""));
+        // 画面は 30 秒だけ持たせ、書き込みで Cookie が替わると使わせない
+        var page = await host.Http.GetAsync("/feeds", Ct);
+        Assert.AreEqual(TimeSpan.FromSeconds(30), page.Headers.CacheControl!.MaxAge);
+        Assert.Contains("Cookie", page.Headers.Vary);
+        using var logout = new HttpRequestMessage(HttpMethod.Post, "/logout");
+        logout.Headers.Add("Origin", host.Http.BaseAddress!.GetLeftPart(UriPartial.Authority));
+        var bye = await host.Http.SendAsync(logout, Ct);
+        Assert.Contains(c => c.StartsWith("changed=", StringComparison.Ordinal), bye.Headers.GetValues("Set-Cookie"));
+        Assert.AreEqual("\"cache\"", bye.Headers.GetValues("Clear-Site-Data").Single());
         // 画面の htmx が古い
         Assert.AreEqual($"{host.Http.BaseAddress}feeds", await ReopenAsync("/feeds", "/htmx.old.js"));
     }
