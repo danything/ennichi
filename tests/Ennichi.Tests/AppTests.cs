@@ -152,7 +152,8 @@ public sealed partial class AppTests
         Assert.AreEqual(HttpStatusCode.OK, (await host.FollowAsync("/", Ct)).StatusCode);
         Assert.IsNull(await ReopenAsync("/?pref=x", Assets.Url("htmx.js") ?? ""));
         // 画面は 30 秒だけ持たせ、書き込みで Cookie が替わると使わせない
-        var page = await host.Http.GetAsync("/feeds", Ct);
+        Assert.IsTrue((await host.Http.GetAsync("/feeds", Ct)).Headers.CacheControl!.NoStore);
+        var page = await host.Http.GetAsync("/", Ct);
         Assert.AreEqual(TimeSpan.FromSeconds(30), page.Headers.CacheControl!.MaxAge);
         Assert.Contains("Cookie", page.Headers.Vary);
         using var logout = new HttpRequestMessage(HttpMethod.Post, "/logout");
