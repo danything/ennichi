@@ -133,6 +133,13 @@ public sealed partial class AppTests
     }
 
     [TestMethod]
+    public async Task 起動したら誰も開かなくてもIdPの設定を取っておく()
+    {
+        await using var host = await Host.StartAsync(Ct);
+        await host.Idp.Read.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+    }
+
+    [TestMethod]
     public async Task htmxの入れ替えでは済まないときは開き直させる()
     {
         await using var host = await Host.StartAsync(Ct);
