@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Native AOT で 1 つの実行ファイルにし、シェルの無い chiseled に置く
-FROM mcr.microsoft.com/dotnet/sdk:11.0.101-resolute-aot@sha256:547160aa4fcc8db1102b1e06d5765411a8b17ebc889db25da513428ad74b3bb7 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101-resolute-aot@sha256:b10c117ed91d5c3976d12ccdb1880281a2d123571b9ac470aa76ff7e25ddd5b3 AS build
 WORKDIR /src
 COPY global.json Directory.Build.props ./
 COPY src/Ennichi/Ennichi.csproj src/Ennichi/
